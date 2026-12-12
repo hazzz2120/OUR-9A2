@@ -201,9 +201,6 @@ $("#continueTeacher").onclick = () => {
 
 $("#startWebsite").onclick = () => {
     websiteIntro.classList.add("hidden");
-    try {
-        sessionStorage.setItem("9a2_intro_seen", "1");
-    } catch (_) {}
 };
 
 const memberModal = $("#memberModal");
@@ -847,12 +844,7 @@ function renderSite() {
 
     createMusicList();
 
-    let introSeen = false;
-    try {
-        introSeen = sessionStorage.getItem("9a2_intro_seen") === "1";
-    } catch (_) {}
-
-    if (appearance.showPopups === false || introSeen || maintenance.enabled) {
+    if (appearance.showPopups === false || maintenance.enabled) {
         teacherPopup.classList.add("hidden");
         websiteIntro.classList.add("hidden");
     } else {

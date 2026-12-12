@@ -861,6 +861,14 @@
     // RENDER: TIMELINE TAB
     // =========================
 
+    function getTimelineImages(item) {
+        const list = Array.isArray(item?.images) ? [...item.images] : [];
+        if (typeof item?.image === "string" && item.image.trim() && !list.includes(item.image.trim())) {
+            list.push(item.image.trim());
+        }
+        return list.filter(Boolean);
+    }
+
     function renderTimelineTab() {
         const root = document.querySelector("#tab-timeline");
         const items = Array.isArray(cmsData.timeline) ? cmsData.timeline : [];
@@ -872,7 +880,9 @@
                     <button type="button" class="btn-sm btn-primary" id="addTimelineBtn">+ Thêm mốc</button>
                 </div>
                 <div id="timelineList">
-                    ${items.map((item, idx) => `
+                    ${items.map((item, idx) => {
+                        const tlImgs = getTimelineImages(item);
+                        return `
                         <div class="cms-item-card">
                             <div class="cms-item-head">
                                 <strong>#${idx + 1} — ${esc(item.title || "Mốc mới")}</strong>
@@ -895,16 +905,45 @@
                                     Nội dung (text)
                                     <textarea data-tl-field="text" data-idx="${idx}">${esc(item.text || "")}</textarea>
                                 </label>
+                                <div class="form-field full">
+                                    <span>Ảnh đính kèm (${tlImgs.length})</span>
+                                    ${tlImgs.length ? `
+                                        <div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;">
+                                            ${tlImgs.map((imgUrl, imgIdx) => `
+                                                <div style="width:110px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;">
+                                                    <img src="${esc(imgUrl)}" alt="" style="width:100%;height:70px;object-fit:cover;border-radius:6px;">
+                                                    <div class="btn-group" style="justify-content:space-between;">
+                                                        <button type="button" class="btn-sm btn-secondary" data-tl-img-action="up" data-idx="${idx}" data-img-idx="${imgIdx}" ${imgIdx === 0 ? "disabled" : ""}>←</button>
+                                                        <button type="button" class="btn-sm btn-secondary" data-tl-img-action="down" data-idx="${idx}" data-img-idx="${imgIdx}" ${imgIdx === tlImgs.length - 1 ? "disabled" : ""}>→</button>
+                                                        <button type="button" class="btn-sm btn-danger" data-tl-img-action="delete" data-idx="${idx}" data-img-idx="${imgIdx}">×</button>
+                                                    </div>
+                                                </div>
+                                            `).join("")}
+                                        </div>
+                                    ` : `<div class="muted" style="margin:4px 0 8px;">Chưa có ảnh nào cho mốc này.</div>`}
+                                    <div class="btn-group" style="flex-wrap:wrap;gap:8px;align-items:center;">
+                                        <label class="btn-sm btn-primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:7px;background:#2563eb;color:#fff;font-size:12px;font-weight:600;">
+                                            + Tải ảnh (WebP)
+                                            <input type="file" accept="image/*" multiple data-tl-upload="${idx}" style="display:none;">
+                                        </label>
+                                        <button type="button" class="btn-sm btn-secondary" data-tl-action="pick-img" data-idx="${idx}">Thư viện</button>
+                                        <div class="input-with-btn" style="flex:1;min-width:220px;">
+                                            <input type="text" data-tl-url-input="${idx}" placeholder="Dán URL ảnh...">
+                                            <button type="button" class="btn-sm btn-secondary" data-tl-action="add-url" data-idx="${idx}">+ Thêm URL</button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    `).join("") || `<p class="muted">Chưa có mốc thời gian nào.</p>`}
+                    `;
+                    }).join("") || `<p class="muted">Chưa có mốc thời gian nào.</p>`}
                 </div>
             </section>
         `;
 
         root.querySelector("#addTimelineBtn").addEventListener("click", () => {
             if (!Array.isArray(cmsData.timeline)) cmsData.timeline = [];
-            cmsData.timeline.unshift({ date: "", title: "Sự kiện mới", text: "" });
+            cmsData.timeline.unshift({ date: "", title: "Sự kiện mới", text: "", images: [] });
             markDirty();
             renderTimelineTab();
         });
@@ -918,7 +957,60 @@
             markDirty();
         });
 
+        root.querySelector("#timelineList").addEventListener("change", async e => {
+            const input = e.target;
+            if (input.dataset.tlUpload === undefined) return;
+            const idx = Number(input.dataset.tlUpload);
+            const files = Array.from(input.files || []);
+            if (!files.length || Number.isNaN(idx)) return;
+
+            const imgs = getTimelineImages(cmsData.timeline[idx]);
+            let uploaded = 0;
+            for (const file of files) {
+                try {
+                    const url = await uploadFileToMedia(file, { compressImage: true });
+                    imgs.push(url);
+                    uploaded++;
+                } catch (err) {
+                    app().showToast(`Lỗi tải "${file.name}": ${err.message}`, "error");
+                }
+            }
+            if (uploaded > 0) {
+                cmsData.timeline[idx].images = imgs;
+                delete cmsData.timeline[idx].image;
+                markDirty();
+                app().showToast(`Đã thêm ${uploaded} ảnh vào mốc thời gian.`, "success");
+                renderTimelineTab();
+            }
+        });
+
         root.querySelector("#timelineList").addEventListener("click", e => {
+            const imgBtn = e.target.closest("button[data-tl-img-action]");
+            if (imgBtn) {
+                const idx = Number(imgBtn.dataset.idx);
+                const imgIdx = Number(imgBtn.dataset.imgIdx);
+                const action = imgBtn.dataset.tlImgAction;
+                const imgs = getTimelineImages(cmsData.timeline[idx]);
+                if (action === "up" && moveArrayItem(imgs, imgIdx, -1)) {
+                    cmsData.timeline[idx].images = imgs;
+                    delete cmsData.timeline[idx].image;
+                    markDirty();
+                    renderTimelineTab();
+                } else if (action === "down" && moveArrayItem(imgs, imgIdx, 1)) {
+                    cmsData.timeline[idx].images = imgs;
+                    delete cmsData.timeline[idx].image;
+                    markDirty();
+                    renderTimelineTab();
+                } else if (action === "delete") {
+                    imgs.splice(imgIdx, 1);
+                    cmsData.timeline[idx].images = imgs;
+                    delete cmsData.timeline[idx].image;
+                    markDirty();
+                    renderTimelineTab();
+                }
+                return;
+            }
+
             const btn = e.target.closest("button[data-tl-action]");
             if (!btn) return;
             const idx = Number(btn.dataset.idx);
@@ -931,6 +1023,25 @@
                 renderTimelineTab();
             } else if (action === "delete") {
                 cmsData.timeline.splice(idx, 1);
+                markDirty();
+                renderTimelineTab();
+            } else if (action === "pick-img") {
+                openMediaPicker(url => {
+                    const imgs = getTimelineImages(cmsData.timeline[idx]);
+                    imgs.push(url);
+                    cmsData.timeline[idx].images = imgs;
+                    delete cmsData.timeline[idx].image;
+                    markDirty();
+                    renderTimelineTab();
+                }, "image/");
+            } else if (action === "add-url") {
+                const urlEl = root.querySelector(`input[data-tl-url-input="${idx}"]`);
+                const url = urlEl ? urlEl.value.trim() : "";
+                if (!url) return;
+                const imgs = getTimelineImages(cmsData.timeline[idx]);
+                imgs.push(url);
+                cmsData.timeline[idx].images = imgs;
+                delete cmsData.timeline[idx].image;
                 markDirty();
                 renderTimelineTab();
             }

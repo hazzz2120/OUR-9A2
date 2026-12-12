@@ -77,6 +77,7 @@ async function loadSiteConfig() {
 
 let CONFIG = window.DEFAULT_SITE_CONFIG || {};
 let galleryItems = [];
+let activeLightboxItems = [];
 let currentImage = 0;
 let currentMusic = -1;
 let standaloneTeacherView = false;
@@ -237,9 +238,9 @@ const imageCounter = $("#imageCounter");
 const imageCaption = $("#imageCaption");
 
 function showImage() {
-    if (!galleryItems.length) return;
+    if (!activeLightboxItems.length) return;
 
-    const item = galleryItems[currentImage];
+    const item = activeLightboxItems[currentImage];
     const largeImage = $("#largeImage");
 
     largeImage.src = item.url;
@@ -247,7 +248,7 @@ function showImage() {
     largeImage.decoding = "async";
 
     if (imageCounter) {
-        imageCounter.textContent = `${currentImage + 1} / ${galleryItems.length}`;
+        imageCounter.textContent = `${currentImage + 1} / ${activeLightboxItems.length}`;
     }
 
     if (imageCaption) {
@@ -273,15 +274,15 @@ $(".image-close").onclick = () => {
 
 $("#previousImage").onclick = event => {
     event.stopPropagation();
-    if (!galleryItems.length) return;
-    currentImage = currentImage <= 0 ? galleryItems.length - 1 : currentImage - 1;
+    if (!activeLightboxItems.length) return;
+    currentImage = currentImage <= 0 ? activeLightboxItems.length - 1 : currentImage - 1;
     showImage();
 };
 
 $("#nextImage").onclick = event => {
     event.stopPropagation();
-    if (!galleryItems.length) return;
-    currentImage = currentImage >= galleryItems.length - 1 ? 0 : currentImage + 1;
+    if (!activeLightboxItems.length) return;
+    currentImage = currentImage >= activeLightboxItems.length - 1 ? 0 : currentImage + 1;
     showImage();
 };
 
@@ -756,6 +757,7 @@ function renderSite() {
         item.appendChild(img);
 
         item.onclick = () => {
+            activeLightboxItems = galleryItems;
             currentImage = index;
             showImage();
         };
@@ -792,6 +794,39 @@ function renderSite() {
             const textEl = document.createElement("p");
             textEl.textContent = item.text || "";
             content.appendChild(textEl);
+        }
+
+        const rawImgs = [];
+        if (Array.isArray(item.images)) rawImgs.push(...item.images);
+        if (typeof item.image === "string" && item.image) rawImgs.push(item.image);
+        const tlImages = [...new Set(rawImgs.map(u => sanitizeUrl(u)).filter(Boolean))];
+
+        if (tlImages.length) {
+            const imgGrid = document.createElement("div");
+            imgGrid.className = tlImages.length === 1 ? "timeline-images single" : "timeline-images";
+            const captionText = [item.title, item.date].filter(Boolean).join(" — ");
+
+            tlImages.forEach((imgUrl, imgIdx) => {
+                const wrap = document.createElement("div");
+                wrap.className = "timeline-image-wrap";
+
+                const imgEl = document.createElement("img");
+                imgEl.src = imgUrl;
+                imgEl.alt = captionText || "Ảnh kỷ niệm";
+                imgEl.loading = "lazy";
+                imgEl.decoding = "async";
+                wrap.appendChild(imgEl);
+
+                wrap.onclick = () => {
+                    activeLightboxItems = tlImages.map(url => ({ url, caption: captionText }));
+                    currentImage = imgIdx;
+                    showImage();
+                };
+
+                imgGrid.appendChild(wrap);
+            });
+
+            content.appendChild(imgGrid);
         }
 
         element.appendChild(content);

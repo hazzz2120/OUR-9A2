@@ -165,27 +165,32 @@ window.DEFAULT_SITE_CONFIG = {
         {
             date: "Ngày 5, Tháng 9, năm 2026",
             title: "khai giảng năm học mới 2026-2027",
-            text: "Vậy là ngày 5/9, khai giảng năm lớp lớp 9 đã đến nhẹ nhàng nhưng đầy bâng khuâng — tiếng trống khai trường vang lên cũng là lúc đếm ngược từng ngày chia xa mái trường Trung học cơ sở.Bốn năm cấp 2, gói trọn cả một thời ngây thơ, hồn nhiên và đẹp đẽ nhất của tuổi trẻ."
+            text: "Vậy là ngày 5/9, khai giảng năm lớp lớp 9 đã đến nhẹ nhàng nhưng đầy bâng khuâng — tiếng trống khai trường vang lên cũng là lúc đếm ngược từng ngày chia xa mái trường Trung học cơ sở.Bốn năm cấp 2, gói trọn cả một thời ngây thơ, hồn nhiên và đẹp đẽ nhất của tuổi trẻ.",
+            images: []
         },
         {
             date: "Tháng 2, 2026",
             title: "Tết Nguyên Đán",
-            text: "Cùng nhau trang trí cho lớp."
+            text: "Cùng nhau trang trí cho lớp.",
+            images: []
         },
         {
             date: "Ngày 8, Tháng 3, 2026",
             title: "Ngày 8/3",
-            text: "Những món quà nhỏ của con trai trong lớp dành cho các bạn nữ, tuy là món quà không to và còn tặng muộn:) nhưng chứa đựng nhiều tình cảm dành cho các bạn nữ. "
+            text: "Những món quà nhỏ của con trai trong lớp dành cho các bạn nữ, tuy là món quà không to và còn tặng muộn:) nhưng chứa đựng nhiều tình cảm dành cho các bạn nữ. ",
+            images: []
         },
         {
             date: "Tháng 5, 2025",
             title: "wait me for upd",
-            text: "wait me for upd"
+            text: "wait me for upd",
+            images: []
         },
         {
             date: "Tháng 6, ",
             title: "wait me for upd",
-            text: "wait me for upd"
+            text: "wait me for upd",
+            images: []
         }
     ],
 

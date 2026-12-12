@@ -3,29 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WEB 9A2 - Thống kê truy cập</title>
+    <title>WEB 9A2 - Quản trị & CMS</title>
     <style>
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            padding: 30px;
+            padding: 24px;
             font-family: Arial, sans-serif;
             background: #f5f7fb;
             color: #18212f;
         }
-        .ip-location {
-            line-height: 1.4;
-        }
-        .ip-location small {
-            color: #687386;
-        }
-        .loading-location {
-            color: #999;
-            font-size: 13px;
-        }
-        .wrap { max-width: 1200px; margin: auto; }
-        h1 { margin-bottom: 8px; }
-        h2 { margin-top: 0; }
+        .ip-location { line-height: 1.4; }
+        .ip-location small { color: #687386; }
+        .loading-location { color: #999; font-size: 13px; }
+        .wrap { max-width: 1240px; margin: auto; }
+        h1 { margin-bottom: 6px; }
+        h2 { margin-top: 0; font-size: 19px; }
+        h3 { margin-top: 0; font-size: 16px; }
         .muted { color: #687386; }
         .login, .panel, .card {
             background: white;
@@ -37,22 +31,43 @@
             margin: 80px auto;
             padding: 28px;
         }
-        input {
+        input, textarea, select {
             width: 100%;
-            padding: 12px 14px;
+            padding: 10px 12px;
             border-radius: 10px;
             border: 1px solid #d6dce5;
-            font-size: 15px;
+            font-size: 14px;
+            font-family: inherit;
             background: #fff;
             color: #18212f;
         }
-        input:focus {
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        input:focus, textarea:focus, select:focus {
             outline: 2px solid #2563eb;
             outline-offset: 1px;
             border-color: #2563eb;
         }
-        button {
-            padding: 10px 16px;
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+        input[type="color"] {
+            width: 52px;
+            height: 38px;
+            padding: 2px;
+            cursor: pointer;
+        }
+        button, .btn-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
             border-radius: 10px;
             border: 0;
             font-size: 14px;
@@ -60,9 +75,10 @@
             cursor: pointer;
             background: #18212f;
             color: white;
+            text-decoration: none;
             transition: opacity 0.15s ease, background 0.15s ease;
         }
-        button:hover:not(:disabled) { opacity: 0.9; }
+        button:hover:not(:disabled), .btn-link:hover { opacity: 0.9; }
         button:disabled { opacity: 0.45; cursor: not-allowed; }
         .btn-full {
             width: 100%;
@@ -70,22 +86,11 @@
             padding: 12px 14px;
             font-size: 15px;
         }
-        .btn-secondary {
-            background: #e2e8f0;
-            color: #18212f;
-        }
-        .btn-danger {
-            background: #dc2626;
-            color: #fff;
-        }
-        .btn-warning {
-            background: #d97706;
-            color: #fff;
-        }
-        .btn-success {
-            background: #16a34a;
-            color: #fff;
-        }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-secondary { background: #e2e8f0; color: #18212f; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-warning { background: #d97706; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
         .btn-sm {
             width: auto;
             padding: 6px 10px;
@@ -105,9 +110,7 @@
             display: flex;
             align-items: center;
         }
-        .password-field input {
-            padding-right: 46px;
-        }
+        .password-field input { padding-right: 46px; }
         .toggle-password {
             position: absolute;
             right: 8px;
@@ -133,33 +136,86 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
         }
         .topbar-actions {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
         }
+
+        /* Sticky CMS Action Bar */
+        .cms-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #18212f;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
+        }
+        .cms-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .cms-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .dirty-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #334155;
+            color: #cbd5e1;
+        }
+        .dirty-badge.is-dirty {
+            background: #f59e0b;
+            color: #18212f;
+        }
+
+        /* Tabs */
         .tabs {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             border-bottom: 2px solid #e2e8f0;
             margin-bottom: 20px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
         }
         .tab-btn {
             background: transparent;
             color: #566174;
             border-radius: 10px 10px 0 0;
-            padding: 10px 18px;
-            font-size: 15px;
+            padding: 10px 14px;
+            font-size: 14px;
             border-bottom: 3px solid transparent;
             margin-bottom: -2px;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .tab-btn.active {
             color: #18212f;
             background: white;
-            border-bottom-color: #18212f;
+            border-bottom-color: #2563eb;
         }
+
         .cards {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -178,7 +234,7 @@
             flex-wrap: wrap;
             margin-bottom: 14px;
         }
-        .panel-header h2 { margin: 0; }
+        .panel-header h2, .panel-header h3 { margin: 0; }
         .search-input {
             width: 260px;
             max-width: 100%;
@@ -237,9 +293,7 @@
             border-radius: 6px 6px 0 0;
             transition: height 0.25s ease;
         }
-        .chart-bar:hover {
-            background: #1e40af;
-        }
+        .chart-bar:hover { background: #1e40af; }
         .chart-date {
             font-size: 11px;
             color: #687386;
@@ -257,25 +311,133 @@
             padding-top: 10px;
             border-top: 1px solid #edf0f4;
         }
-        .pagination-info {
-            font-size: 13px;
-            color: #566174;
-        }
+        .pagination-info { font-size: 13px; color: #566174; }
 
-        /* Config form */
+        /* Form grids & CMS cards */
         .config-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 14px;
             margin-bottom: 14px;
         }
-        .config-grid label {
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .form-field {
             display: flex;
             flex-direction: column;
             gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .form-field.full { grid-column: 1 / -1; }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             font-size: 14px;
             font-weight: 600;
             color: #334155;
+            cursor: pointer;
+        }
+        .input-with-btn {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .input-with-btn input { flex: 1; }
+        .cms-item-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            background: #fafbfd;
+        }
+        .cms-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .cms-thumb {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #d6dce5;
+            background: #e2e8f0;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+        .gallery-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            background: #fafbfd;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .gallery-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #e2e8f0;
+        }
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .media-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            background: #fafbfd;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .media-preview {
+            width: 100%;
+            height: 120px;
+            border-radius: 8px;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 28px;
+        }
+        .media-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .progress-wrap {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #2563eb;
+            width: 0%;
+            transition: width 0.15s ease;
         }
 
         /* Security status badges */
@@ -338,7 +500,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Custom Confirmation Modal */
+        /* Modals */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -357,10 +519,12 @@
             padding: 24px;
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
         }
-        .modal-title {
-            margin: 0 0 10px;
-            font-size: 18px;
+        .modal-box.modal-lg {
+            max-width: 780px;
+            max-height: 85vh;
+            overflow-y: auto;
         }
+        .modal-title { margin: 0 0 10px; font-size: 18px; }
         .modal-message {
             margin: 0 0 20px;
             color: #475569;
@@ -373,12 +537,12 @@
             gap: 10px;
         }
 
-        @media (max-width: 720px) {
-            body { padding: 16px; }
-            .cards { grid-template-columns: 1fr; }
-            .config-grid { grid-template-columns: 1fr; }
+        @media (max-width: 760px) {
+            body { padding: 14px; }
+            .cards, .config-grid, .form-grid { grid-template-columns: 1fr; }
             .topbar { align-items: flex-start; flex-direction: column; }
             .search-input { width: 100%; }
+            .cms-bar { position: static; }
         }
     </style>
 </head>
@@ -396,15 +560,25 @@
     </div>
 </div>
 
+<div id="mediaPickerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mediaPickerTitle">
+    <div class="modal-box modal-lg">
+        <div class="panel-header">
+            <h3 id="mediaPickerTitle" class="modal-title" style="margin:0;">Chọn từ Thư viện Media D1</h3>
+            <button id="mediaPickerCloseBtn" type="button" class="btn-sm btn-secondary">Đóng</button>
+        </div>
+        <div id="mediaPickerList" class="media-grid"></div>
+    </div>
+</div>
+
 <div class="wrap">
     <div id="loginBox" class="login">
-        <h1>Thống kê 9A2</h1>
-        <p class="muted">Trang quản trị lượt truy cập &amp; bảo mật.</p>
+        <h1>Quản trị 9A2</h1>
+        <p class="muted">Đăng nhập để quản lý thống kê, bảo mật và nội dung website.</p>
         <div class="password-field">
             <input id="token" type="password" placeholder="Nhập mã quản trị" autocomplete="current-password">
             <button id="togglePasswordBtn" type="button" class="toggle-password" aria-label="Hiện mã quản trị" title="Hiện/ẩn mã quản trị">👁️</button>
         </div>
-        <button id="loginButton" type="button" class="btn-full">Xem thống kê</button>
+        <button id="loginButton" type="button" class="btn-full">Đăng nhập</button>
         <p id="error"></p>
     </div>
 
@@ -412,17 +586,37 @@
         <div class="topbar">
             <div>
                 <h1>Quản trị web 9A2</h1>
-                <p class="muted">Dữ liệu được lấy trực tiếp từ Cloudflare D1.</p>
+                <p class="muted">Thống kê D1, bảo mật IP và trình chỉnh sửa CMS trực tiếp.</p>
             </div>
             <div class="topbar-actions">
-                <button id="refreshButton" type="button">↻ Làm mới</button>
-                <button id="logoutButton" type="button" class="btn-secondary">Đăng xuất</button>
+                <button id="refreshButton" type="button" class="btn-secondary">↻ Làm mới thống kê</button>
+            </div>
+        </div>
+
+        <div id="cmsActionBar" class="cms-bar">
+            <div class="cms-bar-left">
+                <strong>CMS 9A2</strong>
+                <span id="cmsDirtyBadge" class="dirty-badge">Đã đồng bộ</span>
+            </div>
+            <div class="cms-bar-actions">
+                <button id="cmsSaveBtn" type="button" class="btn-sm btn-primary">💾 Lưu lên web chính</button>
+                <button id="cmsReloadBtn" type="button" class="btn-sm btn-secondary">↻ Tải lại dữ liệu</button>
+                <a href="/" target="_blank" rel="noopener noreferrer" class="btn-link btn-sm btn-success">🌐 Xem web chính</a>
+                <button id="logoutButton" type="button" class="btn-sm btn-danger">Đăng xuất</button>
             </div>
         </div>
 
         <nav class="tabs" role="tablist" aria-label="Danh mục quản trị">
             <button type="button" class="tab-btn active" data-tab="stats" role="tab" aria-selected="true">📊 Thống kê</button>
             <button type="button" class="tab-btn" data-tab="security" role="tab" aria-selected="false">🛡️ Bảo mật &amp; IP</button>
+            <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">⚙️ Cài đặt web</button>
+            <button type="button" class="tab-btn" data-tab="teacher" role="tab" aria-selected="false">👩‍🏫 GVCN &amp; Intro</button>
+            <button type="button" class="tab-btn" data-tab="members" role="tab" aria-selected="false">👥 Thành viên</button>
+            <button type="button" class="tab-btn" data-tab="gallery" role="tab" aria-selected="false">🖼️ Khoảnh khắc</button>
+            <button type="button" class="tab-btn" data-tab="timeline" role="tab" aria-selected="false">📅 Dòng thời gian</button>
+            <button type="button" class="tab-btn" data-tab="wishes" role="tab" aria-selected="false">💌 Lời nhắn nhủ</button>
+            <button type="button" class="tab-btn" data-tab="music" role="tab" aria-selected="false">🎵 Âm nhạc</button>
+            <button type="button" class="tab-btn" data-tab="media" role="tab" aria-selected="false">🗂️ Media &amp; Sao lưu</button>
         </nav>
 
         <div id="tab-stats" class="tab-panel">
@@ -509,7 +703,7 @@
                 </div>
 
                 <div class="panel-header" style="margin-top: 20px;">
-                    <h3 style="margin: 0;">⚠️ IP đáng ngờ</h3>
+                    <h3>⚠️ IP đáng ngờ</h3>
                     <button id="deleteAllEvents" type="button" class="btn-sm btn-danger">
                         🗑️ Xóa tất cả cảnh báo
                     </button>
@@ -569,6 +763,15 @@
                 </button>
             </section>
         </div>
+
+        <div id="tab-settings" class="tab-panel hidden"></div>
+        <div id="tab-teacher" class="tab-panel hidden"></div>
+        <div id="tab-members" class="tab-panel hidden"></div>
+        <div id="tab-gallery" class="tab-panel hidden"></div>
+        <div id="tab-timeline" class="tab-panel hidden"></div>
+        <div id="tab-wishes" class="tab-panel hidden"></div>
+        <div id="tab-music" class="tab-panel hidden"></div>
+        <div id="tab-media" class="tab-panel hidden"></div>
     </main>
 </div>
 
@@ -595,10 +798,6 @@ let allVisitors = [];
 let allRecentVisits = [];
 let recentPage = 1;
 const ipInfoCache = new Map();
-
-// =========================
-// TOAST & CONFIRM MODAL
-// =========================
 
 function showToast(message, type = "info", duration = 3500) {
     const container = document.querySelector("#toastContainer");
@@ -637,7 +836,7 @@ function showConfirm({ title = "Xác nhận", message = "", confirmText = "Xác 
         titleEl.textContent = title;
         msgEl.textContent = message;
         okBtn.textContent = confirmText;
-        okBtn.className = danger ? "btn-danger" : "";
+        okBtn.className = danger ? "btn-danger" : "btn-primary";
 
         modal.classList.remove("hidden");
 
@@ -666,48 +865,6 @@ function showConfirm({ title = "Xác nhận", message = "", confirmText = "Xác 
     });
 }
 
-// =========================
-// TABS & AUTH UI
-// =========================
-
-document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach(b => {
-            const active = b.dataset.tab === target;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        document.querySelector("#tab-stats").classList.toggle("hidden", target !== "stats");
-        document.querySelector("#tab-security").classList.toggle("hidden", target !== "security");
-    });
-});
-
-togglePasswordBtn.addEventListener("click", () => {
-    const isPassword = tokenInput.type === "password";
-    tokenInput.type = isPassword ? "text" : "password";
-    togglePasswordBtn.textContent = isPassword ? "🙈" : "👁️";
-    togglePasswordBtn.setAttribute("aria-label", isPassword ? "Ẩn mã quản trị" : "Hiện mã quản trị");
-});
-
-function logout(message = "Đã đăng xuất.") {
-    adminToken = "";
-    sessionStorage.removeItem(SESSION_KEY);
-    tokenInput.value = "";
-    tokenInput.type = "password";
-    togglePasswordBtn.textContent = "👁️";
-    dashboard.classList.add("hidden");
-    loginBox.classList.remove("hidden");
-    errorBox.textContent = "";
-    if (message) showToast(message, "info");
-}
-
-logoutButton.addEventListener("click", () => logout("Đã đăng xuất."));
-
-// =========================
-// HELPERS
-// =========================
-
 function formatDate(value) {
     if (!value) return "-";
     const d = new Date(value);
@@ -733,6 +890,54 @@ async function parseJsonSafe(response) {
     }
 }
 
+window.AdminApp = {
+    getToken: () => adminToken,
+    showToast,
+    showConfirm,
+    escapeHtml,
+    parseJsonSafe,
+    formatDate
+};
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.classList.toggle("hidden", panel.id !== `tab-${target}`);
+        });
+        if (target === "media" && window.AdminCMS?.refreshMedia) {
+            window.AdminCMS.refreshMedia();
+        }
+    });
+});
+
+togglePasswordBtn.addEventListener("click", () => {
+    const isPassword = tokenInput.type === "password";
+    tokenInput.type = isPassword ? "text" : "password";
+    togglePasswordBtn.textContent = isPassword ? "🙈" : "👁️";
+    togglePasswordBtn.setAttribute("aria-label", isPassword ? "Ẩn mã quản trị" : "Hiện mã quản trị");
+});
+
+function logout(message = "Đã đăng xuất.") {
+    adminToken = "";
+    sessionStorage.removeItem(SESSION_KEY);
+    tokenInput.value = "";
+    tokenInput.type = "password";
+    togglePasswordBtn.textContent = "👁️";
+    dashboard.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+    errorBox.textContent = "";
+    if (window.AdminCMS?.reset) window.AdminCMS.reset();
+    if (message) showToast(message, "info");
+}
+
+logoutButton.addEventListener("click", () => logout("Đã đăng xuất."));
+
 function handleAuthFailure(message) {
     if (message && message.includes("quyền")) {
         sessionStorage.removeItem(SESSION_KEY);
@@ -740,10 +945,6 @@ function handleAuthFailure(message) {
         loginBox.classList.remove("hidden");
     }
 }
-
-// =========================
-// DAILY CHART & TABLES
-// =========================
 
 function renderDailyChart(dailyVisits) {
     const container = document.querySelector("#dailyChart");
@@ -859,10 +1060,6 @@ recentNextBtn.addEventListener("click", () => {
     renderRecentTable();
 });
 
-// =========================
-// STATS & IP LOOKUP
-// =========================
-
 async function loadStats() {
     errorBox.textContent = "";
 
@@ -971,10 +1168,6 @@ async function lookupIP(ip) {
         if (cell.id.startsWith("isp-")) cell.innerHTML = ispHtml;
     });
 }
-
-// =========================
-// SECURITY
-// =========================
 
 async function loadSecurity() {
     try {
@@ -1249,10 +1442,6 @@ document.querySelector("#deleteStatisticsButton").onclick = () => {
     );
 };
 
-// =========================
-// LOGIN & SESSION RESTORE
-// =========================
-
 async function authenticateAndShow(token) {
     adminToken = token;
     const statsOk = await loadStats();
@@ -1264,6 +1453,10 @@ async function authenticateAndShow(token) {
     sessionStorage.setItem(SESSION_KEY, adminToken);
     loginBox.classList.add("hidden");
     dashboard.classList.remove("hidden");
+
+    if (window.AdminCMS?.init) {
+        window.AdminCMS.init();
+    }
     return true;
 }
 
@@ -1286,14 +1479,13 @@ loginButton.onclick = async () => {
 refreshButton.onclick = async () => {
     await loadStats();
     await loadSecurity();
-    showToast("Đã làm mới dữ liệu.", "info", 2000);
+    showToast("Đã làm mới thống kê.", "info", 2000);
 };
 
 tokenInput.addEventListener("keydown", event => {
     if (event.key === "Enter") loginButton.click();
 });
 
-// Auto-restore session on page load / F5
 (() => {
     const savedToken = sessionStorage.getItem(SESSION_KEY);
     if (savedToken) {
@@ -1303,5 +1495,7 @@ tokenInput.addEventListener("keydown", event => {
     }
 })();
 </script>
+<script src="default-config.js"></script>
+<script src="admin-cms.js"></script>
 </body>
 </html>

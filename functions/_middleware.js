@@ -14,7 +14,9 @@ export async function onRequest(context) {
         url.pathname.startsWith("/api/stats") ||
         url.pathname.startsWith("/api/security") ||
         url.pathname.startsWith("/api/ipinfo") ||
-        url.pathname.startsWith("/api/visit")
+        url.pathname.startsWith("/api/visit") ||
+        url.pathname.startsWith("/api/content") ||
+        url.pathname.startsWith("/api/media")
     ) {
         return context.next();
     }

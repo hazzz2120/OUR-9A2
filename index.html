@@ -26,7 +26,7 @@
             <img id="teacherImage" alt="Ảnh giáo viên">
         </div>
 
-        <p class="gate-small">
+        <p id="teacherPopupSmall" class="gate-small">
             Một lời cảm ơn đặc biệt
         </p>
 
@@ -50,7 +50,7 @@
 
     <div class="gate-box website-intro-box">
 
-        <p class="gate-small">
+        <p id="introSmallTitle" class="gate-small">
             CHÀO MỪNG ĐẾN VỚI 9A2
         </p>
 
@@ -75,7 +75,7 @@
 <header>
 
     <div class="logo">
-        <a href="#home">Thanh Xuân</a>
+        <a id="logoLink" href="#home">Thanh Xuân</a>
     </div>
 
     <nav>
@@ -111,7 +111,7 @@
     <div class="mobile-drawer-backdrop"></div>
     <div class="mobile-drawer-panel">
         <div class="mobile-drawer-header">
-            <span>Thanh Xuân 9A2</span>
+            <span id="mobileDrawerTitle">Thanh Xuân 9A2</span>
             <button id="closeMobileMenu" class="mobile-drawer-close" type="button" aria-label="Đóng menu">×</button>
         </div>
         <nav class="mobile-nav">
@@ -130,15 +130,25 @@
 
 
 
+<div id="announcementBanner" class="announcement-banner hidden" role="status"></div>
+
+<div id="maintenanceOverlay" class="maintenance-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="maintenanceTitle">
+    <div class="maintenance-box">
+        <div class="maintenance-icon">🛠️</div>
+        <h2 id="maintenanceTitle">Trang web đang bảo trì</h2>
+        <p id="maintenanceMessage">9A2 đang cập nhật thêm kỷ niệm mới. Vui lòng quay lại sau nhé!</p>
+    </div>
+</div>
+
 <main>
 
 <section id="home" class="hero">
 
-    <div class="hero-background"></div>
+    <div id="heroBg" class="hero-background"></div>
 
     <div class="hero-content">
 
-        <p class="subtitle">
+        <p id="heroSubtitle" class="subtitle">
             KỶ NIỆM MỘT THỜI
         </p>
 
@@ -153,11 +163,11 @@
 
         <div class="hero-buttons">
 
-            <a href="#members" class="main-button">
+            <a id="heroBtn1" href="#members" class="main-button">
                 Xem thành viên
             </a>
 
-            <a href="#gallery" class="outline-button">
+            <a id="heroBtn2" href="#gallery" class="outline-button">
                 Xem kỷ niệm
             </a>
 
@@ -172,9 +182,9 @@
 
     <div class="section-title">
 
-        <p>9A2 CỦA CHÚNG TÔI</p>
+        <p id="membersSubtitle">9A2 CỦA CHÚNG TÔI</p>
 
-        <h2>
+        <h2 id="membersTitle">
             Những thành viên tiêu biểu của 9A2
         </h2>
 
@@ -194,9 +204,9 @@
 
     <div class="section-title">
 
-        <p>MEMORIES</p>
+        <p id="gallerySubtitle">MEMORIES</p>
 
-        <h2>
+        <h2 id="galleryTitle">
             Những khoảnh khắc
         </h2>
 
@@ -223,9 +233,9 @@
 
     <div class="section-title">
 
-        <p>CÂU CHUYỆN CỦA CHÚNG TÔI</p>
+        <p id="timelineSubtitle">CÂU CHUYỆN CỦA CHÚNG TÔI</p>
 
-        <h2>
+        <h2 id="timelineTitle">
             Dòng thời gian
         </h2>
 
@@ -243,9 +253,9 @@
 
     <div class="section-title">
 
-        <p>VIDEO</p>
+        <p id="videoSubtitle">VIDEO</p>
 
-        <h2>
+        <h2 id="videoTitle">
             Lưu bút
         </h2>
 
@@ -276,9 +286,9 @@
 
     <div class="section-title">
 
-        <p>MESSAGES</p>
+        <p id="wishesSubtitle">MESSAGES</p>
 
-        <h2>
+        <h2 id="wishesTitle">
             Những lời nhắn nhủ
         </h2>
 
@@ -310,12 +320,12 @@
         Thanh Xuân
     </h2>
 
-    <p>
+    <p id="footerQuote">
         Có những người chỉ gặp một lần,
         nhưng ký ức thì ở lại cả đời.
     </p>
 
-    <div>
+    <div id="footerSymbol">
         ♥
     </div>
 
@@ -336,8 +346,8 @@
             <span>🎵</span>
 
             <div>
-                <small>VỪA NGHE NHẠC VỪA XEM LẠI KỶ NIỆM</small>
-                <h2>Thanh xuân playlist</h2>
+                <small id="musicSubtitle">VỪA NGHE NHẠC VỪA XEM LẠI KỶ NIỆM</small>
+                <h2 id="musicHeading">Thanh xuân playlist</h2>
             </div>
 
         </div>
@@ -402,6 +412,8 @@
 
     <div id="imageCounter" class="image-counter">1 / 1</div>
 
+    <div id="imageCaption" class="image-caption hidden"></div>
+
     <a id="saveImage" class="save-image" download>
         ↓ Lưu ảnh
     </a>
@@ -424,6 +436,7 @@
 </div>
 
 
+<script src="default-config.js"></script>
 <script src="script.js"></script>
 
 </body>

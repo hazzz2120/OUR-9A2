@@ -1,4 +1,3 @@
-
 fetch("/api/visit", {
     method: "POST",
     headers: {
@@ -11,454 +10,81 @@ fetch("/api/visit", {
     console.error("Lỗi ghi nhận lượt truy cập:", error);
 });
 
-const CONFIG = {
+const $ = selector => document.querySelector(selector);
 
- 
-    className: "Thanh Xuân của 9A2",
+function isPlainObject(val) {
+    return val !== null && typeof val === "object" && !Array.isArray(val);
+}
 
-    description:
-        "Nơi lưu giữ những ngày tháng đẹp nhất của 9A2.",
-
-
-  teacher: {
-
-    name: "Cô Đỗ Thị Oanh",
-
-    role: "Giáo viên chủ nhiệm lớp 9A2 trong 4 năm qua",
-
-    image:
-        "assets/anh/437a6c31-99da-4ab5-8c45-a48ca37ff258.jpg",
-
-    description:
-        "Cô là người đã đồng hành cùng chúng em trong những năm tháng đáng nhớ. Cảm ơn cô vì những bài học, sự quan tâm và những kỷ niệm đẹp mà cô đã dành cho tập thể 9A2."
-
-},
-
-
-websiteIntro: {
-
-    title:
-        "Thanh Xuân của 9A2",
-
-    parts: [
-
-        {
-            title:
-                "01 — Giới thiệu trang web",
-
-            text:
-                "Đây là trang web của 9A2 khóa 2026-2027 trường thcs Quỳnh Lưu."
-        },
-
-
-        {
-            title:
-                "02 — Mục đích lập web",
-
-            text:
-                "Web được phát triển với mục đích lưu giữ những kỷ niệm, những khoảng khắc đáng nhớ và đẹp nhất mà các thành viên của lớp 9A2 đã từng trải qua cùng nhau"
-        },
-
-
-        {
-            title:
-                "03 — Một lời nhắn",
-
-            text:
-                "Mong rằng khi quay lại nơi này, chúng ta vẫn có thể nhớ về những ngày tháng đã từng cùng nhau cười, cùng nhau học tập và cùng nhau trưởng thành."
-        },
-
-        {
-            title:
-                "04 - Người phát triển web",
-
-            text:
-                "web được phát triển bởi Đinh Việt Anh, 1 thành viên của 9A2. ",
-
-
-            facebook: "https://my-web-258.pages.dev/"
-
-        },
-
-    ]
-
-},
-
-
-
-    
-
-
-    /* THÀNH VIÊN */
-
-    members: [
-
-        {
-            name: "Quách Phương Vy",
-            role: "Lớp trưởng",
-            photoStatus: "Chưa cập nhật ảnh",
-
-            image:
-                "assets/anh/avtv.jpg",
-
-            hobby:
-                "học",
-
-            message:
-                "nào hỏi sau."
-        },
-
-
-        {
-            name: "Nguyễn Tuyết Nhung",
-            role: "Lớp phó trật tự:)",
-
-            image:
-                "assets/anh/da51eb87-5aca-4d48-ba65-1a7a6ba64cc5.jpg",
-
-            hobby:
-                "cầu lông",
-
-            message:
-                "đời bố, bố quản."
-        },
-
-
-        {
-            name: "Nguyễn Phương Ly",
-            role: "Sao đỏ",
-
-            image:
-                "assets/anh/1788450220131_24401418719614009_24401418719614009_134e330905734455ceea5db2f28bec85.webp",
-
-            hobby:
-                "Ca hát, múa máy và TIỀN",
-
-            message:
-                "Tương lai phú bà."
-        },
-
-
-        {
-            name: "Đinh Hoàng Ngọc Hà",
-            role: "lớp phó kiêm học bá ",
-
-            image:
-                "assets/anh/first.jpg",
-
-            hobby:
-                "kbt nữa",
-
-            message:
-                "trùm tư duy và ghi nhớ."
-        },
-
-        {
-            name: "Nguyễn Trà My",
-            role: "sao đỏ",
-
-            image:
-                "assets/anh/my.jpg",
-
-            hobby:
-                "lướt tiktok",
-
-            message:
-                "tương lai tỉ phú."
-        },
-
-        {
-            name: "Nguyễn Phúc Khánh Nam",
-            role: "Thành viên lớp",
-
-            image: "assets/anh/images.jpg",
-
-            hobby: "đạp xe",
-            message: "mê xe hơn mê gái",
+function deepMerge(base, override) {
+    if (!isPlainObject(base)) return override !== undefined ? override : base;
+    const out = { ...base };
+    if (!isPlainObject(override)) return out;
+    for (const key of Object.keys(override)) {
+        const bVal = base[key];
+        const oVal = override[key];
+        if (oVal === undefined || oVal === null) continue;
+        if (isPlainObject(bVal) && isPlainObject(oVal)) {
+            out[key] = deepMerge(bVal, oVal);
+        } else {
+            out[key] = oVal;
         }
+    }
+    return out;
+}
 
-    ],
+function sanitizeUrl(url, fallback = "") {
+    if (typeof url !== "string") return fallback;
+    const trimmed = url.trim();
+    if (!trimmed) return fallback;
+    if (
+        /^assets\/[a-zA-Z0-9._\-\/]+$/i.test(trimmed) ||
+        /^\/api\/media\?[a-zA-Z0-9=&_%-]+$/i.test(trimmed) ||
+        /^https?:\/\/[^\s<>"']+$/i.test(trimmed)
+    ) {
+        return trimmed;
+    }
+    return fallback;
+}
 
+function sanitizeHexColor(color) {
+    if (typeof color !== "string") return "";
+    const trimmed = color.trim();
+    return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(trimmed) ? trimmed : "";
+}
 
-    
-
-    gallery: [
-
-        "assets/anh/lop7td.jpg",
-
-        "assets/anh/mualop8.webp",
-
-        "assets/anh/snhatbanh.jpg",
-
-        "assets/anh/xetang.webp",
-
-        "assets/anh/anhl8.jpg",
-
-        "assets/anh/ditn.webp",
-
-        "assets/anh/idk.jpg",
-
-        "assets/anh/muacg.jpg",
-
-        "assets/anh/kg9.webp",
-
-        "",
-        "",
-
-
-    ],
-
-
-
-    timeline: [
-
-        {
-            date: "Ngày 5, Tháng 9, năm 2026",
-
-            title: "khai giảng năm học mới 2026-2027",
-
-            text:
-                "Vậy là ngày 5/9, khai giảng năm lớp lớp 9 đã đến nhẹ nhàng nhưng đầy bâng khuâng — tiếng trống khai trường vang lên cũng là lúc đếm ngược từng ngày chia xa mái trường Trung học cơ sở.Bốn năm cấp 2, gói trọn cả một thời ngây thơ, hồn nhiên và đẹp đẽ nhất của tuổi trẻ."
-        },
-
-
-        {
-            date: "Tháng 2, 2026",
-
-            title: "Tết Nguyên Đán",
-
-            text:
-                "Cùng nhau trang trí cho lớp."
-        },
-
-
-        {
-            date: "Ngày 8, Tháng 3, 2026",
-
-            title: "Ngày 8/3",
-
-            text:
-                "Những món quà nhỏ của con trai trong lớp dành cho các bạn nữ, tuy là món quà không to và còn tặng muộn:) nhưng chứa đựng nhiều tình cảm dành cho các bạn nữ. "
-        },
-
-
-        {
-            date: "Tháng 5, 2025",
-
-            title: "wait me for upd",
-
-            text:
-                "wait me for upd"
-        },
-
-
-        {
-            date: "Tháng 6, ",
-
-            title: "wait me for upd",
-
-            text:
-                "wait me for upd"
+async function loadSiteConfig() {
+    const fallback = window.DEFAULT_SITE_CONFIG || {};
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    try {
+        const res = await fetch("/api/content", {
+            signal: controller.signal,
+            cache: "no-store"
+        });
+        if (!res.ok) return fallback;
+        const json = await res.json();
+        if (json && json.ok && isPlainObject(json.data)) {
+            return deepMerge(fallback, json.data);
         }
-
-    ],
-
-
-
-    wishes: [
-
-        {
-            name: "Quách Phương Vy",
-
-            text:
-                "chờ cập nhật thêm:))"
-        },
-
-
-        {
-            name: "Đinh Hoàng Ngọc Hà",
-
-            text:
-                "chờ cập nhật thêm:))"
-        },
-
-
-        {
-            name: "Đinh Việt Anh",
-
-            text:
-                "chờ cập nhật thêm:))"
-        },
-
-
-        {
-            name: "Nguyễn Tuyết Nhung",
-
-            text:
-                "Bố chúc tất cả mọi người đỗ c3"
-        },
-
-
-        {
-            name: "Nguyễn Minh Hiếu",
-
-            text:
-                "chờ cập nhật thêm:))"
-        },
-
-
-        {
-            name: "Phạm Bảo Trâm",
-
-            text:
-                "chờ cập nhật thêm:))"
-        },
-
-
-        {
-            name: "Nguyễn Trà My",
-
-            text:
-                "Hallo!!! Chào các bạn nha mình là Nguyễn Trà My thành viên của lớp 9A2. Mình muốn gửi lời cảm ơn và xin lỗi đến các bạn lớp 9A2. Cảm ơn vì đã là 1 phần trong thanh xuân rực rỡ của tớ💗trao cho tớ niềm vui,nỗi buồn,và hạnh phúc.Xin lỗi vì các cậu đã phải chịu đựng cái tính của tớ,nhiều lúc cũng k hiểu sao tớ lại lm như vậy nx. Tớ mong sau này dù mn có buồn hay vui mà k có người trò chuyện thì cứ nhắn tin hoặc gọi điện cho tớ,bởi vì tớ luôn ở đây và lắng nghe các cậu💗 Mong rằng lớp mình sẽ đỗ NV1 hết💝"
-        },
-
-
-        {
-            name: "Tập thể lớp",
-
-            text:
-                "chờ cập nhật thêm:))"
-        },
-
-        {
-            name: "Đào Quốc Cường",
-
-            text: 
-                "chờ cập nhật thêm"
-        },
-
-        {
-            name: "Phạm Ngọc Hân",
-
-            text: 
-                "chờ cập nhật thêm"
-        },
-
-        {
-            name: "Nguyễn Phương Ly",
-
-            text: 
-                "chờ cập nhật thêm"
-        },
-
-        {
-            name: "Nguyễn Kiều Trang",
-
-            text: 
-                "chờ cập nhật thêm"
-        },
-
-        {
-            name: "Đinh Bảo Long",
-
-            text: 
-                "chờ cập nhật thêm"
-        },
-
-        {
-            name: "Nguyễn Phúc Khánh Nam",
-
-            text: 
-                ""
-        },
-
-        {
-            name: "Hoàng Hải Băng",
-
-            text: 
-                "chờ cập nhật thêm"
-        },
-
-        {
-            name: "Hoàng Vũ Thành Đạt",
-
-            text: 
-                "chờ cập nhật thêm"
-        },
-
-    ],
-
-    
-
-
-
-    music: [
-
-        {
-            name: "Phép màu",
-
-            file:
-                "assets/music/pm.mp3",
-
-            cover:
-                "assets/anh/screenshot-2026-09-03.webp"
-        },
-
-        {
-            name: "Mình cùng nhau đóng băng",
-
-            file:
-                "assets/music/db.mp3",
-
-            cover:
-                "assets/anh/mcndb.png"
-        },
-
-        {
-            name: "Năm tháng ấy",
-
-            file:
-                "assets/music/nta.mp3",
-
-            cover:
-                "assets/anh/nta.png"
-        },
-
-        {
-            name: "Có hẹn với thanh xuân",
-
-            file:
-                "assets/music/cohenvoithanhxuan.mp3",
-
-            cover:
-                "assets/anh/avt.png"
-        },
-
-    ]
-
-};
-
-
-
-const $ = selector =>
-    document.querySelector(selector);
-
-
-
-document.title =
-    CONFIG.className + " - Lưu Bút";
-
-$("#classTitle").textContent =
-    CONFIG.className;
-
-$("#classDescription").textContent =
-    CONFIG.description;
-
+    } catch (_) {
+        // Fallback silently to DEFAULT_SITE_CONFIG
+    } finally {
+        clearTimeout(timer);
+    }
+    return fallback;
+}
+
+let CONFIG = window.DEFAULT_SITE_CONFIG || {};
+let galleryItems = [];
+let currentImage = 0;
+let currentMusic = -1;
+let standaloneTeacherView = false;
 
 const themeToggle = $("#themeToggle");
 const mobileThemeToggle = $("#mobileThemeToggle");
 
-function applyTheme(theme) {
+function applyTheme(theme, persist = true) {
     const isDark = theme === "dark";
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
     if (themeToggle) {
@@ -468,20 +94,16 @@ function applyTheme(theme) {
     if (mobileThemeToggle) {
         mobileThemeToggle.textContent = isDark ? "☀️ Chế độ sáng" : "🌙 Chế độ tối";
     }
-    try {
-        localStorage.setItem("9a2_theme", isDark ? "dark" : "light");
-    } catch (_) {}
+    if (persist) {
+        try {
+            localStorage.setItem("9a2_theme", isDark ? "dark" : "light");
+        } catch (_) {}
+    }
 }
-
-let savedTheme = "light";
-try {
-    savedTheme = localStorage.getItem("9a2_theme") || "light";
-} catch (_) {}
-applyTheme(savedTheme);
 
 function toggleTheme() {
     const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    applyTheme(current === "dark" ? "light" : "dark");
+    applyTheme(current === "dark" ? "light" : "dark", true);
 }
 
 if (themeToggle) themeToggle.onclick = toggleTheme;
@@ -498,12 +120,8 @@ function setMobileMenuOpen(open) {
     mobileMenuBtn.setAttribute("aria-expanded", String(open));
 }
 
-if (mobileMenuBtn) {
-    mobileMenuBtn.onclick = () => setMobileMenuOpen(true);
-}
-if (closeMobileMenu) {
-    closeMobileMenu.onclick = () => setMobileMenuOpen(false);
-}
+if (mobileMenuBtn) mobileMenuBtn.onclick = () => setMobileMenuOpen(true);
+if (closeMobileMenu) closeMobileMenu.onclick = () => setMobileMenuOpen(false);
 if (mobileDrawer) {
     const backdrop = mobileDrawer.querySelector(".mobile-drawer-backdrop");
     if (backdrop) backdrop.onclick = () => setMobileMenuOpen(false);
@@ -514,33 +132,35 @@ if (mobileDrawer) {
 
 const teacherPopup = $("#teacherPopup");
 const websiteIntro = $("#websiteIntro");
-let standaloneTeacherView = false;
 
 function showTeacherPopup(standalone = false) {
     standaloneTeacherView = standalone;
+    const teacher = CONFIG.teacher || {};
     const tImg = $("#teacherImage");
-    tImg.src = CONFIG.teacher.image;
+    tImg.src = sanitizeUrl(teacher.image);
     tImg.decoding = "async";
-    $("#teacherName").textContent = CONFIG.teacher.name;
-    $("#teacherRole").textContent = CONFIG.teacher.role;
-    $("#teacherDescription").textContent = CONFIG.teacher.description;
+    if ($("#teacherPopupSmall")) {
+        $("#teacherPopupSmall").textContent = teacher.smallTitle || "Một lời cảm ơn đặc biệt";
+    }
+    $("#teacherName").textContent = teacher.name || "";
+    $("#teacherRole").textContent = teacher.role || "";
+    $("#teacherDescription").textContent = teacher.description || "";
 
     teacherPopup.classList.remove("hidden");
 }
 
 function showWebsiteIntro() {
-
-    $("#introTitle").textContent =
-        CONFIG.websiteIntro.title;
+    const intro = CONFIG.websiteIntro || {};
+    if ($("#introSmallTitle")) {
+        $("#introSmallTitle").textContent = intro.smallTitle || "CHÀO MỪNG ĐẾN VỚI 9A2";
+    }
+    $("#introTitle").textContent = intro.title || "";
 
     const introParts = $("#introParts");
-
     introParts.innerHTML = "";
 
-    CONFIG.websiteIntro.parts.forEach(part => {
-
+    (intro.parts || []).forEach(part => {
         const element = document.createElement("div");
-
         element.className = "intro-part";
 
         const heading = document.createElement("h3");
@@ -551,322 +171,127 @@ function showWebsiteIntro() {
         body.textContent = part.text || "";
         element.appendChild(body);
 
-        if (part.facebook && /^https?:\/\//i.test(part.facebook)) {
+        const safeLink = sanitizeUrl(part.facebook);
+        if (safeLink && /^https?:\/\//i.test(safeLink)) {
             const link = document.createElement("a");
-            link.href = part.facebook;
+            link.href = safeLink;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.className = "facebook-link";
-            link.textContent = "Website của tôi";
+            link.textContent = part.linkLabel || "Website của tôi";
             element.appendChild(link);
         }
 
         introParts.appendChild(element);
-
     });
 
     websiteIntro.classList.remove("hidden");
 }
 
-
-let introSeen = false;
-try {
-    introSeen = sessionStorage.getItem("9a2_intro_seen") === "1";
-} catch (_) {}
-
-if (introSeen) {
-    teacherPopup.classList.add("hidden");
-    websiteIntro.classList.add("hidden");
-} else {
-    showTeacherPopup(false);
-}
-
-
 $("#continueTeacher").onclick = () => {
-
     teacherPopup.classList.add("hidden");
-
     if (standaloneTeacherView) {
         standaloneTeacherView = false;
         return;
     }
-
     setTimeout(() => {
-
         showWebsiteIntro();
-
     }, 300);
-
 };
 
-
 $("#startWebsite").onclick = () => {
-
     websiteIntro.classList.add("hidden");
     try {
         sessionStorage.setItem("9a2_intro_seen", "1");
     } catch (_) {}
-
 };
 
-const teacherTribute = $("#teacherTribute");
-if (teacherTribute) {
-    const tCard = document.createElement("div");
-    tCard.className = "teacher-tribute-card";
-
-    const tImg = document.createElement("img");
-    tImg.src = CONFIG.teacher.image;
-    tImg.alt = CONFIG.teacher.name;
-    tImg.loading = "lazy";
-    tImg.decoding = "async";
-    tCard.appendChild(tImg);
-
-    const tInfo = document.createElement("div");
-    tInfo.className = "teacher-tribute-info";
-
-    const tBadge = document.createElement("span");
-    tBadge.className = "status-badge";
-    tBadge.textContent = "Tri ân GVCN 9A2";
-    tInfo.appendChild(tBadge);
-
-    const tName = document.createElement("h3");
-    tName.textContent = CONFIG.teacher.name;
-    tInfo.appendChild(tName);
-
-    const tRole = document.createElement("p");
-    tRole.className = "teacher-tribute-role";
-    tRole.textContent = CONFIG.teacher.role;
-    tInfo.appendChild(tRole);
-
-    const tDesc = document.createElement("p");
-    tDesc.className = "teacher-tribute-desc";
-    tDesc.textContent = CONFIG.teacher.description;
-    tInfo.appendChild(tDesc);
-
-    const tBtn = document.createElement("button");
-    tBtn.type = "button";
-    tBtn.className = "teacher-tribute-btn";
-    tBtn.textContent = "Xem lại lời tri ân";
-    tBtn.onclick = () => showTeacherPopup(true);
-    tInfo.appendChild(tBtn);
-
-    tCard.appendChild(tInfo);
-    teacherTribute.appendChild(tCard);
-}
-
-
-const membersContainer =
-    $("#membersContainer");
-
-
-CONFIG.members.forEach((member, index) => {
-
-    const card =
-        document.createElement("div");
-
-    card.className =
-        "member-card";
-
-    const img = document.createElement("img");
-    img.src = member.image;
-    img.alt = member.name || "";
-    img.loading = "lazy";
-    img.decoding = "async";
-    card.appendChild(img);
-
-    const nameEl = document.createElement("h3");
-    nameEl.textContent = member.name || "";
-    card.appendChild(nameEl);
-
-    const roleEl = document.createElement("p");
-    roleEl.textContent = member.role || "";
-    if (member.photoStatus) {
-        const badge = document.createElement("span");
-        badge.className = "status-badge";
-        badge.textContent = member.photoStatus;
-        roleEl.appendChild(document.createElement("br"));
-        roleEl.appendChild(badge);
-    }
-    card.appendChild(roleEl);
-
-    card.onclick = () =>
-        openMember(index);
-
-    membersContainer.appendChild(card);
-
-});
-
-
-const memberModal =
-    $("#memberModal");
-
+const memberModal = $("#memberModal");
 
 function openMember(index) {
-
-    const member =
-        CONFIG.members[index];
-
+    const member = (CONFIG.members || [])[index];
     if (!member) return;
 
     const modalImg = $("#modalMemberImage");
-    modalImg.src = member.image;
+    modalImg.src = sanitizeUrl(member.image);
     modalImg.alt = member.name || "";
 
-    $("#modalMemberName").textContent =
-        member.name;
-
-    $("#modalMemberRole").textContent =
-        member.role;
-
-    $("#modalMemberHobby").textContent =
-        member.hobby;
-
-    $("#modalMemberMessage").textContent =
-        member.message;
+    $("#modalMemberName").textContent = member.name || "";
+    $("#modalMemberRole").textContent = member.role || "";
+    $("#modalMemberHobby").textContent = member.hobby || "";
+    $("#modalMemberMessage").textContent = member.message || "";
 
     memberModal.classList.add("show");
-
 }
 
-
-document.querySelector(".modal-close")
-    .onclick = () => {
-
-        memberModal.classList.remove("show");
-
-    };
-
-
-memberModal.onclick = event => {
-
-    if (event.target === memberModal) {
-
-        memberModal.classList.remove("show");
-
-    }
-
+document.querySelector(".modal-close").onclick = () => {
+    memberModal.classList.remove("show");
 };
 
+memberModal.onclick = event => {
+    if (event.target === memberModal) {
+        memberModal.classList.remove("show");
+    }
+};
 
-const galleryContainer =
-    $("#galleryContainer");
-
-let currentImage = 0;
-
-
-const galleryImages = CONFIG.gallery.filter(Boolean);
-
-galleryImages.forEach((image, index) => {
-
-    const item =
-        document.createElement("div");
-
-    item.className =
-        "gallery-item";
-
-    const img = document.createElement("img");
-    img.src = image;
-    img.alt = `Kỷ niệm 9A2 #${index + 1}`;
-    img.loading = "lazy";
-    img.decoding = "async";
-    item.appendChild(img);
-
-    item.onclick = () => {
-
-        currentImage = index;
-
-        showImage();
-
-    };
-
-    galleryContainer.appendChild(item);
-
-});
-
-
-const imageModal =
-    $("#imageModal");
-
-
+const imageModal = $("#imageModal");
 const saveImage = $("#saveImage");
-
 const imageCounter = $("#imageCounter");
+const imageCaption = $("#imageCaption");
 
 function showImage() {
+    if (!galleryItems.length) return;
 
-    if (!galleryImages.length) return;
-
-    const image = galleryImages[currentImage];
+    const item = galleryItems[currentImage];
     const largeImage = $("#largeImage");
 
-    largeImage.src = image;
-    largeImage.alt = `Kỷ niệm 9A2 #${currentImage + 1}`;
+    largeImage.src = item.url;
+    largeImage.alt = item.caption || `Kỷ niệm 9A2 #${currentImage + 1}`;
     largeImage.decoding = "async";
 
     if (imageCounter) {
-        imageCounter.textContent = `${currentImage + 1} / ${galleryImages.length}`;
+        imageCounter.textContent = `${currentImage + 1} / ${galleryItems.length}`;
     }
 
-    const extMatch = image.match(/\.[a-z0-9]+$/i);
-    saveImage.href = image;
-    saveImage.download = `ky-niem-9a2-${currentImage + 1}${extMatch ? extMatch[0] : ".jpg"}`;
+    if (imageCaption) {
+        if (item.caption) {
+            imageCaption.textContent = item.caption;
+            imageCaption.classList.remove("hidden");
+        } else {
+            imageCaption.textContent = "";
+            imageCaption.classList.add("hidden");
+        }
+    }
+
+    const extMatch = item.url.match(/\.(jpg|jpeg|png|webp|gif)(?:$|\?)/i);
+    saveImage.href = item.url;
+    saveImage.download = `ky-niem-9a2-${currentImage + 1}${extMatch ? "." + extMatch[1] : ".jpg"}`;
 
     imageModal.classList.add("show");
-
 }
 
-
 $(".image-close").onclick = () => {
-
     imageModal.classList.remove("show");
-
 };
-
 
 $("#previousImage").onclick = event => {
-
     event.stopPropagation();
-
-    if (!galleryImages.length) return;
-
-    currentImage--;
-
-    if (currentImage < 0)
-    currentImage =
-        galleryImages.length - 1;
-
+    if (!galleryItems.length) return;
+    currentImage = currentImage <= 0 ? galleryItems.length - 1 : currentImage - 1;
     showImage();
-
 };
-
 
 $("#nextImage").onclick = event => {
-
     event.stopPropagation();
-
-    if (!galleryImages.length) return;
-
-    currentImage++;
-
-    if (
-        currentImage >=
-        galleryImages.length
-    )
-    currentImage = 0;
-
+    if (!galleryItems.length) return;
+    currentImage = currentImage >= galleryItems.length - 1 ? 0 : currentImage + 1;
     showImage();
-
 };
 
-
 imageModal.onclick = event => {
-
     if (event.target === imageModal) {
-
         imageModal.classList.remove("show");
-
     }
-
 };
 
 let touchStartX = 0;
@@ -892,200 +317,56 @@ imageModal.addEventListener("touchend", event => {
     }
 }, { passive: true });
 
-
-const timelineContainer =
-    $("#timelineContainer");
-
-const isPlaceholderText = text => {
-    const normalized = String(text || "").trim().toLowerCase();
-    return normalized === "wait me for upd" ||
-        normalized === "chờ cập nhật thêm:))" ||
-        normalized === "chờ cập nhật thêm";
-};
-
-
-CONFIG.timeline.forEach(item => {
-
-    const element =
-        document.createElement("div");
-
-    element.className =
-        "timeline-item";
-
-    const dot = document.createElement("div");
-    dot.className = "timeline-dot";
-    element.appendChild(dot);
-
-    const content = document.createElement("div");
-    content.className = "timeline-content";
-
-    const dateEl = document.createElement("small");
-    dateEl.textContent = item.date || "";
-    content.appendChild(dateEl);
-
-    const titleEl = document.createElement("h3");
-    if (isPlaceholderText(item.title)) {
-        titleEl.textContent = "Sự kiện sắp tới";
-    } else {
-        titleEl.textContent = item.title || "";
-    }
-    content.appendChild(titleEl);
-
-    if (isPlaceholderText(item.text)) {
-        const badge = document.createElement("span");
-        badge.className = "status-badge";
-        badge.textContent = "Đang cập nhật";
-        content.appendChild(badge);
-    } else {
-        const textEl = document.createElement("p");
-        textEl.textContent = item.text || "";
-        content.appendChild(textEl);
-    }
-
-    element.appendChild(content);
-
-    timelineContainer.appendChild(element);
-
-});
-
-
-
-
-const wishesContainer =
-    $("#wishesContainer");
-
-
-CONFIG.wishes.forEach(wish => {
-
-    const rawText = String(wish.text || "").trim();
-    if (!rawText) return;
-
-    const element =
-        document.createElement("div");
-
-    element.className =
-        "wish";
-
-    if (isPlaceholderText(rawText)) {
-        const badge = document.createElement("span");
-        badge.className = "status-badge";
-        badge.textContent = "Đang cập nhật";
-        element.appendChild(badge);
-    } else {
-        const textEl = document.createElement("p");
-        textEl.className = "wish-text";
-        textEl.textContent = rawText;
-        element.appendChild(textEl);
-
-        if (rawText.length > 160) {
-            textEl.classList.add("clamped");
-            const toggleBtn = document.createElement("button");
-            toggleBtn.type = "button";
-            toggleBtn.className = "wish-toggle";
-            toggleBtn.textContent = "Đọc thêm";
-            toggleBtn.onclick = () => {
-                const clamped = textEl.classList.toggle("clamped");
-                toggleBtn.textContent = clamped ? "Đọc thêm" : "Thu gọn";
-                if (wishesWrapper.classList.contains("expanded")) {
-                    wishesWrapper.style.maxHeight = wishesWrapper.scrollHeight + "px";
-                }
-            };
-            element.appendChild(toggleBtn);
-        }
-    }
-
-    const nameEl = document.createElement("strong");
-    nameEl.textContent = `— ${wish.name || ""}`;
-    element.appendChild(nameEl);
-
-    wishesContainer.appendChild(element);
-
-});
-
-
-
 const galleryWrapper = $("#galleryWrapper");
 const galleryMore = $("#galleryMore");
 
 galleryMore.onclick = () => {
     const expanded = galleryWrapper.classList.toggle("expanded");
-
     if (expanded) {
         galleryWrapper.style.maxHeight = galleryWrapper.scrollHeight + "px";
         galleryMore.textContent = "Thu gọn ↑";
     } else {
         galleryWrapper.style.maxHeight = "";
         galleryMore.textContent = "Xem thêm ↓";
-
-        galleryWrapper.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+        galleryWrapper.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 };
-
-
-
 
 const wishesWrapper = $("#wishesWrapper");
 const wishesMore = $("#wishesMore");
 
 wishesMore.onclick = () => {
-
-    const expanded =
-        wishesWrapper.classList.toggle("expanded");
-
+    const expanded = wishesWrapper.classList.toggle("expanded");
     if (expanded) {
-
         wishesWrapper.style.maxHeight = wishesWrapper.scrollHeight + "px";
-        wishesMore.textContent =
-            "Thu gọn ↑";
-
+        wishesMore.textContent = "Thu gọn ↑";
     } else {
-
         wishesWrapper.style.maxHeight = "";
-        wishesMore.textContent =
-            "Xem thêm ↓";
-
-        document.querySelector("#wishes")
-            .scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-
+        wishesMore.textContent = "Xem thêm ↓";
+        document.querySelector("#wishes").scrollIntoView({ behavior: "smooth", block: "start" });
     }
-
 };
 
-
-
-
-const audio =
-    $("#audio");
-
-const musicOverlay =
-    $("#musicOverlay");
-
-const musicList =
-    $("#musicList");
-
-let currentMusic = -1;
-
+const audio = $("#audio");
+const musicOverlay = $("#musicOverlay");
+const musicList = $("#musicList");
+const memoryVideo = $("#memoryVideo");
+const musicButton = $("#musicButton");
+const miniPlayer = $("#miniPlayer");
+const miniCover = $("#miniCover");
+const miniTitle = $("#miniTitle");
+const miniSubtitle = $("#miniSubtitle");
+const miniPlayPause = $("#miniPlayPause");
 
 function createMusicList() {
-
     musicList.innerHTML = "";
 
-    CONFIG.music.forEach((music, index) => {
-
-        const item =
-            document.createElement("div");
-
-        item.className =
-            "music-item";
+    (CONFIG.music || []).forEach((music, index) => {
+        const item = document.createElement("div");
+        item.className = "music-item";
 
         const cover = document.createElement("img");
-        cover.src = music.cover;
+        cover.src = sanitizeUrl(music.cover);
         cover.alt = music.name || "";
         cover.loading = "lazy";
         cover.decoding = "async";
@@ -1109,121 +390,55 @@ function createMusicList() {
         button.textContent = "▶";
         item.appendChild(button);
 
+        item.onclick = () => playMusic(index);
 
-        /* BẤM VÀO CẢ BÀI */
-
-        item.onclick = () => {
-
-            playMusic(index);
-
-        };
-
-
-        /* BẤM VÀO NÚT ▶ / ❚❚ */
-
-        button.onclick = (event) => {
-
+        button.onclick = event => {
             event.stopPropagation();
-
-            if (
-                index === currentMusic &&
-                !audio.paused
-            ) {
-
+            if (index === currentMusic && !audio.paused) {
                 audio.pause();
-
             } else {
-
                 playMusic(index);
-
             }
-
         };
-
 
         musicList.appendChild(item);
-
     });
-
 }
-
 
 function playMusic(index) {
-
-    const music =
-        CONFIG.music[index];
-
+    const music = (CONFIG.music || [])[index];
     if (!music) return;
+    const fileUrl = sanitizeUrl(music.file);
+    if (!fileUrl) return;
 
     currentMusic = index;
-
-    audio.src =
-        music.file;
-
-    audio.play()
-        .catch(() => {});
-
+    audio.src = fileUrl;
+    audio.play().catch(() => {});
     updateMusicList();
-
 }
-
 
 function updateMusicList() {
-
-    const items =
-        document.querySelectorAll(
-            ".music-item"
-        );
-
+    const items = document.querySelectorAll(".music-item");
     items.forEach((item, index) => {
-
-        const button =
-            item.querySelector(
-                ".music-play"
-            );
-
+        const button = item.querySelector(".music-play");
         if (index === currentMusic) {
-
-            item.classList.add(
-                "playing"
-            );
-
-            button.textContent =
-                audio.paused
-                ? "▶"
-                : "❚❚";
-
+            item.classList.add("playing");
+            button.textContent = audio.paused ? "▶" : "❚❚";
         } else {
-
-            item.classList.remove(
-                "playing"
-            );
-
-            button.textContent =
-                "▶";
-
+            item.classList.remove("playing");
+            button.textContent = "▶";
         }
-
     });
-
 }
-
-const memoryVideo = $("#memoryVideo");
-const musicButton = $("#musicButton");
-const miniPlayer = $("#miniPlayer");
-const miniCover = $("#miniCover");
-const miniTitle = $("#miniTitle");
-const miniSubtitle = $("#miniSubtitle");
-const miniPlayPause = $("#miniPlayPause");
 
 function syncMusicUI() {
     const isPlaying = currentMusic >= 0 && !audio.paused;
     if (musicButton) {
         musicButton.classList.toggle("playing", isPlaying);
     }
-    const music = CONFIG.music[currentMusic];
+    const music = (CONFIG.music || [])[currentMusic];
     if (miniPlayer && music) {
-        miniCover.src = music.cover;
+        miniCover.src = sanitizeUrl(music.cover);
         miniCover.alt = music.name || "";
         miniTitle.textContent = music.name || "";
         miniSubtitle.textContent = isPlaying ? "Đang phát" : "Đã tạm dừng";
@@ -1235,40 +450,33 @@ function syncMusicUI() {
 
 if (memoryVideo) {
     memoryVideo.addEventListener("play", () => {
-        if (!audio.paused) {
-            audio.pause();
-        }
+        if (!audio.paused) audio.pause();
     });
 }
 
 audio.onplay = () => {
-
-    if (memoryVideo && !memoryVideo.paused) {
-        memoryVideo.pause();
-    }
-
+    if (memoryVideo && !memoryVideo.paused) memoryVideo.pause();
     syncMusicUI();
-
 };
 
 audio.onpause = () => {
-
     syncMusicUI();
-
 };
 
 if ($("#miniPrev")) {
     $("#miniPrev").onclick = () => {
-        if (!CONFIG.music.length) return;
-        const prev = currentMusic <= 0 ? CONFIG.music.length - 1 : currentMusic - 1;
+        const list = CONFIG.music || [];
+        if (!list.length) return;
+        const prev = currentMusic <= 0 ? list.length - 1 : currentMusic - 1;
         playMusic(prev);
     };
 }
 
 if ($("#miniNext")) {
     $("#miniNext").onclick = () => {
-        if (!CONFIG.music.length) return;
-        const next = currentMusic >= CONFIG.music.length - 1 ? 0 : currentMusic + 1;
+        const list = CONFIG.music || [];
+        if (!list.length) return;
+        const next = currentMusic >= list.length - 1 ? 0 : currentMusic + 1;
         playMusic(next);
     };
 }
@@ -1300,116 +508,373 @@ if ($("#miniStop")) {
     };
 }
 
-
-
-$("#musicButton").onclick = () => {
-
-    if (!musicList.children.length) {
-        createMusicList();
-    }
-
-    musicOverlay.classList.add(
-        "show"
-    );
-
-    updateMusicList();
-
-};
-
-
-/* ĐÓNG CỬA SỔ */
-
-$("#closeMusic").onclick = () => {
-
-    musicOverlay.classList.remove(
-        "show"
-    );
-
-};
-
-
-
-
-/* BẤM RA NGOÀI CỬA SỔ */
-
-musicOverlay.onclick = (event) => {
-
-    if (
-        event.target ===
-        musicOverlay
-    ) {
-
-        musicOverlay.classList.remove(
-            "show"
-        );
-
-    }
-
-};
-
-
-
-
-
-/* HẾT BÀI → TỰ CHUYỂN BÀI */
-
-audio.onended = () => {
-
-    if (!CONFIG.music.length) return;
-
-    currentMusic++;
-
-    if (
-        currentMusic >=
-        CONFIG.music.length
-    ) {
-
-        currentMusic = 0;
-
-    }
-
-    playMusic(currentMusic);
-
-};
-
-
-
-
-document.addEventListener(
-    "keydown",
-    (event) => {
-
-        if (event.key === "Escape") {
-
-            musicOverlay.classList.remove("show");
-            memberModal.classList.remove("show");
-            imageModal.classList.remove("show");
-            setMobileMenuOpen(false);
-
-        } else if (imageModal.classList.contains("show")) {
-
-            if (event.key === "ArrowLeft") {
-                $("#previousImage").click();
-            } else if (event.key === "ArrowRight") {
-                $("#nextImage").click();
-            }
-
-        }
-
-    }
-);
-
-const revealSections = document.querySelectorAll(".section");
-if ("IntersectionObserver" in window) {
-    revealSections.forEach(sec => sec.classList.add("reveal-section"));
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("revealed");
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.08 });
-    revealSections.forEach(sec => revealObserver.observe(sec));
+if (musicButton) {
+    musicButton.onclick = () => {
+        if (!musicList.children.length) createMusicList();
+        musicOverlay.classList.add("show");
+        updateMusicList();
+    };
 }
 
+$("#closeMusic").onclick = () => {
+    musicOverlay.classList.remove("show");
+};
+
+musicOverlay.onclick = event => {
+    if (event.target === musicOverlay) {
+        musicOverlay.classList.remove("show");
+    }
+};
+
+audio.onended = () => {
+    const list = CONFIG.music || [];
+    if (!list.length) return;
+    currentMusic = currentMusic + 1 >= list.length ? 0 : currentMusic + 1;
+    playMusic(currentMusic);
+};
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        musicOverlay.classList.remove("show");
+        memberModal.classList.remove("show");
+        imageModal.classList.remove("show");
+        setMobileMenuOpen(false);
+    } else if (imageModal.classList.contains("show")) {
+        if (event.key === "ArrowLeft") {
+            $("#previousImage").click();
+        } else if (event.key === "ArrowRight") {
+            $("#nextImage").click();
+        }
+    }
+});
+
+const isPlaceholderText = text => {
+    const normalized = String(text || "").trim().toLowerCase();
+    return normalized === "wait me for upd" ||
+        normalized === "chờ cập nhật thêm:))" ||
+        normalized === "chờ cập nhật thêm";
+};
+
+function renderSite() {
+    document.title = (CONFIG.className || "Thanh Xuân 9A2") + " - Lưu Bút";
+
+    if ($("#logoLink")) $("#logoLink").textContent = CONFIG.logoText || "Thanh Xuân";
+    if ($("#mobileDrawerTitle")) $("#mobileDrawerTitle").textContent = CONFIG.className || "Thanh Xuân 9A2";
+    if ($("#heroSubtitle")) $("#heroSubtitle").textContent = CONFIG.heroSubtitle || "";
+    $("#classTitle").textContent = CONFIG.className || "";
+    $("#classDescription").textContent = CONFIG.description || "";
+    if ($("#heroBtn1")) $("#heroBtn1").textContent = CONFIG.heroBtn1Text || "Xem thành viên";
+    if ($("#heroBtn2")) $("#heroBtn2").textContent = CONFIG.heroBtn2Text || "Xem kỷ niệm";
+    if ($("#footerTitle")) $("#footerTitle").textContent = CONFIG.footerTitle || "Thanh Xuân";
+    if ($("#footerQuote")) $("#footerQuote").textContent = CONFIG.footerQuote || "";
+    if ($("#footerSymbol")) $("#footerSymbol").textContent = CONFIG.footerSymbol || "♥";
+
+    const heroBg = $("#heroBg");
+    const heroBgUrl = sanitizeUrl(CONFIG.heroBackground);
+    if (heroBg && heroBgUrl) {
+        heroBg.style.backgroundImage = `url("${heroBgUrl}")`;
+        heroBg.classList.add("has-image");
+    }
+
+    const appearance = CONFIG.appearance || {};
+    const accent = sanitizeHexColor(appearance.accentColor);
+    if (accent) {
+        document.documentElement.style.setProperty("--accent", accent);
+    }
+
+    let savedTheme = null;
+    try {
+        savedTheme = localStorage.getItem("9a2_theme");
+    } catch (_) {}
+    applyTheme(savedTheme || (appearance.defaultTheme === "dark" ? "dark" : "light"), false);
+
+    const announcement = CONFIG.announcement || {};
+    const banner = $("#announcementBanner");
+    if (banner) {
+        if (announcement.enabled && announcement.text && announcement.text.trim()) {
+            banner.textContent = announcement.text.trim();
+            banner.classList.remove("hidden");
+        } else {
+            banner.classList.add("hidden");
+        }
+    }
+
+    const maintenance = CONFIG.maintenance || {};
+    const maintOverlay = $("#maintenanceOverlay");
+    if (maintOverlay) {
+        if (maintenance.enabled) {
+            if ($("#maintenanceTitle")) $("#maintenanceTitle").textContent = maintenance.title || "Trang web đang bảo trì";
+            if ($("#maintenanceMessage")) $("#maintenanceMessage").textContent = maintenance.message || "";
+            maintOverlay.classList.remove("hidden");
+        } else {
+            maintOverlay.classList.add("hidden");
+        }
+    }
+
+    const sections = CONFIG.sections || {};
+    const sectionMap = [
+        ["members", "#membersSubtitle", "#membersTitle"],
+        ["gallery", "#gallerySubtitle", "#galleryTitle"],
+        ["timeline", "#timelineSubtitle", "#timelineTitle"],
+        ["video", "#videoSubtitle", "#videoTitle"],
+        ["wishes", "#wishesSubtitle", "#wishesTitle"],
+        ["music", "#musicSubtitle", "#musicHeading"]
+    ];
+    sectionMap.forEach(([key, subSel, titleSel]) => {
+        const sec = sections[key];
+        if (!sec) return;
+        if ($(subSel)) $(subSel).textContent = sec.subtitle || "";
+        if ($(titleSel)) $(titleSel).textContent = sec.title || "";
+    });
+
+    const visibility = CONFIG.visibility || {};
+    ["members", "gallery", "timeline", "video", "wishes"].forEach(key => {
+        const visible = visibility[key] !== false;
+        const secEl = document.getElementById(key);
+        if (secEl) secEl.classList.toggle("hidden", !visible);
+        document.querySelectorAll(`header nav a[href="#${key}"], .mobile-nav a[href="#${key}"]`).forEach(link => {
+            link.classList.toggle("hidden", !visible);
+        });
+    });
+    if (musicButton) {
+        musicButton.classList.toggle("hidden", visibility.music === false);
+    }
+
+    const videoCfg = CONFIG.video || {};
+    if (memoryVideo) {
+        const posterUrl = sanitizeUrl(videoCfg.poster);
+        if (posterUrl) memoryVideo.poster = posterUrl;
+        const srcUrl = sanitizeUrl(videoCfg.src);
+        const sourceEl = memoryVideo.querySelector("source");
+        if (sourceEl && srcUrl) {
+            sourceEl.src = srcUrl;
+            memoryVideo.load();
+        }
+    }
+
+    const teacherTribute = $("#teacherTribute");
+    if (teacherTribute) {
+        teacherTribute.innerHTML = "";
+        const teacher = CONFIG.teacher || {};
+        const tCard = document.createElement("div");
+        tCard.className = "teacher-tribute-card";
+
+        const tImg = document.createElement("img");
+        tImg.src = sanitizeUrl(teacher.image);
+        tImg.alt = teacher.name || "";
+        tImg.loading = "lazy";
+        tImg.decoding = "async";
+        tCard.appendChild(tImg);
+
+        const tInfo = document.createElement("div");
+        tInfo.className = "teacher-tribute-info";
+
+        const tBadge = document.createElement("span");
+        tBadge.className = "status-badge";
+        tBadge.textContent = teacher.badge || "Tri ân GVCN 9A2";
+        tInfo.appendChild(tBadge);
+
+        const tName = document.createElement("h3");
+        tName.textContent = teacher.name || "";
+        tInfo.appendChild(tName);
+
+        const tRole = document.createElement("p");
+        tRole.className = "teacher-tribute-role";
+        tRole.textContent = teacher.role || "";
+        tInfo.appendChild(tRole);
+
+        const tDesc = document.createElement("p");
+        tDesc.className = "teacher-tribute-desc";
+        tDesc.textContent = teacher.description || "";
+        tInfo.appendChild(tDesc);
+
+        const tBtn = document.createElement("button");
+        tBtn.type = "button";
+        tBtn.className = "teacher-tribute-btn";
+        tBtn.textContent = "Xem lại lời tri ân";
+        tBtn.onclick = () => showTeacherPopup(true);
+        tInfo.appendChild(tBtn);
+
+        tCard.appendChild(tInfo);
+        teacherTribute.appendChild(tCard);
+    }
+
+    const membersContainer = $("#membersContainer");
+    membersContainer.innerHTML = "";
+    (CONFIG.members || []).forEach((member, index) => {
+        const card = document.createElement("div");
+        card.className = "member-card";
+
+        const img = document.createElement("img");
+        img.src = sanitizeUrl(member.image);
+        img.alt = member.name || "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        card.appendChild(img);
+
+        const nameEl = document.createElement("h3");
+        nameEl.textContent = member.name || "";
+        card.appendChild(nameEl);
+
+        const roleEl = document.createElement("p");
+        roleEl.textContent = member.role || "";
+        if (member.photoStatus) {
+            const badge = document.createElement("span");
+            badge.className = "status-badge";
+            badge.textContent = member.photoStatus;
+            roleEl.appendChild(document.createElement("br"));
+            roleEl.appendChild(badge);
+        }
+        card.appendChild(roleEl);
+
+        card.onclick = () => openMember(index);
+        membersContainer.appendChild(card);
+    });
+
+    const galleryContainer = $("#galleryContainer");
+    galleryContainer.innerHTML = "";
+    galleryItems = (CONFIG.gallery || [])
+        .map(entry => {
+            if (typeof entry === "string") {
+                const url = sanitizeUrl(entry);
+                return url ? { url, caption: "" } : null;
+            }
+            if (isPlainObject(entry)) {
+                const url = sanitizeUrl(entry.url);
+                return url ? { url, caption: String(entry.caption || "") } : null;
+            }
+            return null;
+        })
+        .filter(Boolean);
+
+    galleryItems.forEach((entry, index) => {
+        const item = document.createElement("div");
+        item.className = "gallery-item";
+
+        const img = document.createElement("img");
+        img.src = entry.url;
+        img.alt = entry.caption || `Kỷ niệm 9A2 #${index + 1}`;
+        img.loading = "lazy";
+        img.decoding = "async";
+        item.appendChild(img);
+
+        item.onclick = () => {
+            currentImage = index;
+            showImage();
+        };
+        galleryContainer.appendChild(item);
+    });
+
+    const timelineContainer = $("#timelineContainer");
+    timelineContainer.innerHTML = "";
+    (CONFIG.timeline || []).forEach(item => {
+        const element = document.createElement("div");
+        element.className = "timeline-item";
+
+        const dot = document.createElement("div");
+        dot.className = "timeline-dot";
+        element.appendChild(dot);
+
+        const content = document.createElement("div");
+        content.className = "timeline-content";
+
+        const dateEl = document.createElement("small");
+        dateEl.textContent = item.date || "";
+        content.appendChild(dateEl);
+
+        const titleEl = document.createElement("h3");
+        titleEl.textContent = isPlaceholderText(item.title) ? "Sự kiện sắp tới" : (item.title || "");
+        content.appendChild(titleEl);
+
+        if (isPlaceholderText(item.text)) {
+            const badge = document.createElement("span");
+            badge.className = "status-badge";
+            badge.textContent = "Đang cập nhật";
+            content.appendChild(badge);
+        } else {
+            const textEl = document.createElement("p");
+            textEl.textContent = item.text || "";
+            content.appendChild(textEl);
+        }
+
+        element.appendChild(content);
+        timelineContainer.appendChild(element);
+    });
+
+    const wishesContainer = $("#wishesContainer");
+    wishesContainer.innerHTML = "";
+    (CONFIG.wishes || []).forEach(wish => {
+        const rawText = String(wish.text || "").trim();
+        if (!rawText) return;
+
+        const element = document.createElement("div");
+        element.className = "wish";
+
+        if (isPlaceholderText(rawText)) {
+            const badge = document.createElement("span");
+            badge.className = "status-badge";
+            badge.textContent = "Đang cập nhật";
+            element.appendChild(badge);
+        } else {
+            const textEl = document.createElement("p");
+            textEl.className = "wish-text";
+            textEl.textContent = rawText;
+            element.appendChild(textEl);
+
+            if (rawText.length > 160) {
+                textEl.classList.add("clamped");
+                const toggleBtn = document.createElement("button");
+                toggleBtn.type = "button";
+                toggleBtn.className = "wish-toggle";
+                toggleBtn.textContent = "Đọc thêm";
+                toggleBtn.onclick = () => {
+                    const clamped = textEl.classList.toggle("clamped");
+                    toggleBtn.textContent = clamped ? "Đọc thêm" : "Thu gọn";
+                    if (wishesWrapper.classList.contains("expanded")) {
+                        wishesWrapper.style.maxHeight = wishesWrapper.scrollHeight + "px";
+                    }
+                };
+                element.appendChild(toggleBtn);
+            }
+        }
+
+        const nameEl = document.createElement("strong");
+        nameEl.textContent = `— ${wish.name || ""}`;
+        element.appendChild(nameEl);
+
+        wishesContainer.appendChild(element);
+    });
+
+    createMusicList();
+
+    let introSeen = false;
+    try {
+        introSeen = sessionStorage.getItem("9a2_intro_seen") === "1";
+    } catch (_) {}
+
+    if (appearance.showPopups === false || introSeen || maintenance.enabled) {
+        teacherPopup.classList.add("hidden");
+        websiteIntro.classList.add("hidden");
+    } else {
+        showTeacherPopup(false);
+    }
+
+    const revealSections = document.querySelectorAll(".section");
+    if ("IntersectionObserver" in window) {
+        revealSections.forEach(sec => sec.classList.add("reveal-section"));
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("revealed");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        revealSections.forEach(sec => revealObserver.observe(sec));
+    }
+}
+
+(async function initSite() {
+    CONFIG = await loadSiteConfig();
+    renderSite();
+})();

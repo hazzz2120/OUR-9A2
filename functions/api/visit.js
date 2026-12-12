@@ -51,9 +51,13 @@ export async function onRequestPost(context) {
                 );
             }
 
+            const expiresMs = banned.expires_at
+                ? Date.parse(banned.expires_at)
+                : NaN;
+
             if (
-                banned.expires_at &&
-                new Date(banned.expires_at) > now
+                Number.isFinite(expiresMs) &&
+                expiresMs > now.getTime()
             ) {
                 return Response.json(
                     {
@@ -97,10 +101,14 @@ export async function onRequestPost(context) {
         body = {};
     }
 
+    const rawPath =
+        typeof body?.path === "string"
+            ? body.path.trim()
+            : "";
+
     const path =
-        typeof body.path === "string" &&
-        body.path.length <= 500
-            ? body.path
+        rawPath && rawPath.length <= 500
+            ? rawPath
             : "/";
 
 
@@ -162,16 +170,16 @@ export async function onRequestPost(context) {
 
 
         const warnThreshold =
-            Number(config?.warn_threshold || 30);
+            Number(config?.warn_threshold ?? 30);
 
         const criticalThreshold =
-            Number(config?.critical_threshold || 200);
+            Number(config?.critical_threshold ?? 200);
 
         const autoBanThreshold =
-            Number(config?.auto_ban_threshold || 1000);
+            Number(config?.auto_ban_threshold ?? 1000);
 
         const autoBanPermanent =
-            Number(config?.auto_ban_permanent || 1);
+            Number(config?.auto_ban_permanent ?? 1);
 
 
         // =========================
@@ -355,7 +363,10 @@ export async function onRequestPost(context) {
                 error: "Không thể lưu lượt truy cập."
             },
             {
-                status: 500
+                status: 500,
+                headers: {
+                    "Cache-Control": "no-store"
+                }
             }
         );
     }

@@ -124,7 +124,22 @@
 
         <section class="panel">
             <h2>IP truy cập nhiều nhất</h2>
-            <section class="panel">
+            <table>
+                <thead>
+                    <tr>
+                        <th>IP</th>
+                        <th>Khu vực</th>
+                        <th>Nhà mạng</th>
+                        <th>Số lần vào</th>
+                        <th>Lần đầu</th>
+                        <th>Lần cuối</th>
+                    </tr>
+                </thead>
+                <tbody id="visitorsBody"></tbody>
+            </table>
+        </section>
+
+        <section class="panel">
     <h2>🛡️ Bảo mật website</h2>
 
     <div id="securityStatus"
@@ -205,20 +220,6 @@
         Lưu cấu hình
     </button>
 </section>
-            <table>
-                <thead>
-                    <tr>
-                        <th>IP</th>
-                        <th>Khu vực</th>
-                        <th>Nhà mạng</th>
-                        <th>Số lần vào</th>
-                        <th>Lần đầu</th>
-                        <th>Lần cuối</th>
-                    </tr>
-                </thead>
-                <tbody id="visitorsBody"></tbody>
-            </table>
-        </section>
 
         <section class="panel">
             <h2>100 lượt truy cập gần nhất</h2>
@@ -248,7 +249,18 @@ let adminToken = "";
 
 function formatDate(value) {
     if (!value) return "-";
-    return new Date(value).toLocaleString("vi-VN");
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return "-";
+    return d.toLocaleString("vi-VN");
+}
+
+async function parseJsonSafe(response) {
+    const text = await response.text();
+    try {
+        return JSON.parse(text);
+    } catch {
+        return { ok: false, error: `Lỗi phản hồi máy chủ (${response.status}).` };
+    }
 }
 
 async function loadStats() {
@@ -261,7 +273,7 @@ async function loadStats() {
             }
         });
 
-        const data = await response.json();
+        const data = await parseJsonSafe(response);
 
         if (!response.ok || !data.ok) {
             throw new Error(data.error || "Không thể tải thống kê.");
@@ -272,10 +284,10 @@ async function loadStats() {
         // =========================
 
         document.querySelector("#totalVisits").textContent =
-            data.totalVisits.toLocaleString("vi-VN");
+            Number(data.totalVisits || 0).toLocaleString("vi-VN");
 
         document.querySelector("#totalIPs").textContent =
-            data.totalUniqueIPs.toLocaleString("vi-VN");
+            Number(data.totalUniqueIPs || 0).toLocaleString("vi-VN");
 
 
         // =========================
@@ -299,7 +311,7 @@ async function loadStats() {
                         </span>
                     </td>
 
-                    <td>${visitor.visit_count}</td>
+                    <td>${Number(visitor.visit_count || 0)}</td>
 
                     <td>${formatDate(visitor.first_seen)}</td>
 
@@ -333,12 +345,11 @@ async function loadStats() {
 
 
         // =========================
-        // TRA THÔNG TIN IP
+        // TRA THÔNG TIN IP (GIỚI HẠN LUỒNG)
         // =========================
 
-        data.visitors.forEach((visitor, index) => {
-            lookupIP(visitor.ip, index);
-        });
+        lookupIPQueue(data.visitors);
+        return true;
 
     } catch (error) {
         errorBox.textContent = error.message;
@@ -347,7 +358,23 @@ async function loadStats() {
             dashboard.classList.add("hidden");
             loginBox.classList.remove("hidden");
         }
+        return false;
     }
+}
+
+async function lookupIPQueue(visitors, concurrency = 5) {
+    let cursor = 0;
+    async function worker() {
+        while (cursor < visitors.length) {
+            const index = cursor++;
+            await lookupIP(visitors[index].ip, index);
+        }
+    }
+    const workers = Array.from(
+        { length: Math.min(concurrency, visitors.length) },
+        () => worker()
+    );
+    await Promise.all(workers);
 }
 
 function escapeHtml(value) {
@@ -366,13 +393,14 @@ async function lookupIP(ip, index) {
     const ispBox =
         document.querySelector(`#isp-${index}`);
 
+    if (!locationBox || !ispBox) return;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+        controller.abort();
+    }, 8000);
+
     try {
-        const controller = new AbortController();
-
-        const timeout = setTimeout(() => {
-            controller.abort();
-        }, 8000);
-
         const response = await fetch(
             `/api/ipinfo?ip=${encodeURIComponent(ip)}`,
             {
@@ -383,30 +411,38 @@ async function lookupIP(ip, index) {
             }
         );
 
-        clearTimeout(timeout);
+        const data = await parseJsonSafe(response);
 
-        const data = await response.json();
-
-        if (!response.ok || data.error) {
+        if (!response.ok || !data.ok || data.error) {
             throw new Error("Không tra được IP");
         }
 
         const locationParts = [
             data.city,
             data.region,
-            data.country_name
+            data.country_name || data.country
         ].filter(Boolean);
 
         const location =
             [...new Set(locationParts)].join(", ");
+
+        const companyText =
+            typeof data.company === "object" && data.company !== null
+                ? data.company.name
+                : data.company;
+
+        const asnText =
+            typeof data.asn === "object" && data.asn !== null
+                ? (data.asn.org || data.asn.asn)
+                : data.asn;
 
         locationBox.innerHTML =
             escapeHtml(location || "Không xác định");
 
         ispBox.innerHTML =
             escapeHtml(
-                data.company ||
-                data.asn ||
+                companyText ||
+                asnText ||
                 "Không xác định"
             );
 
@@ -421,464 +457,359 @@ async function lookupIP(ip, index) {
             `<span class="loading-location">
                 Không tra được
             </span>`;
+    } finally {
+        clearTimeout(timeout);
     }
 }
 
 async function loadSecurity() {
-
-    const response =
-        await fetch("/api/security", {
-            headers: {
-                Authorization:
-                    `Bearer ${adminToken}`
-            }
-        });
-
-    const data =
-        await response.json();
-
-    if (!response.ok || !data.ok) {
-        throw new Error(
-            data.error ||
-            "Không thể tải bảo mật."
-        );
-    }
-
-
-    // =========================
-    // CẤU HÌNH
-    // =========================
-
-    document.querySelector(
-        "#warnThreshold"
-    ).value =
-        data.config.warnThreshold;
-
-    document.querySelector(
-        "#criticalThreshold"
-    ).value =
-        data.config.criticalThreshold;
-
-    document.querySelector(
-        "#autoBanThreshold"
-    ).value =
-        data.config.autoBanThreshold;
-
-
-    // =========================
-    // TRẠNG THÁI
-    // =========================
-
-    const bannedCount =
-        data.bannedIPs.length;
-
-    const criticalCount =
-        data.securityEvents.filter(
-            x => x.event_type === "CRITICAL"
-        ).length;
-
-    const warningCount =
-        data.securityEvents.filter(
-            x => x.event_type === "WARNING"
-        ).length;
-
-    document.querySelector(
-        "#securityStatus"
-    ).innerHTML = `
-        🟢 IP đang bị ban:
-        <strong>${bannedCount}</strong>
-        &nbsp;&nbsp;
-
-        ⚠️ Cảnh báo:
-        <strong>${warningCount}</strong>
-        &nbsp;&nbsp;
-
-        🔴 Nghiêm trọng:
-        <strong>${criticalCount}</strong>
-    `;
-
-
-    // =========================
-    // SECURITY EVENTS
-    // =========================
-
-    const eventsBody =
-        document.querySelector(
-            "#securityEventsBody"
-        );
-
-    eventsBody.innerHTML =
-        data.securityEvents
-        .map(event => {
-
-            const level =
-                event.event_type === "CRITICAL"
-                    ? "🔴 CRITICAL"
-                    : "⚠️ WARNING";
-
-            return `
-                <tr>
-                    <td>
-                        ${escapeHtml(event.ip)}
-                    </td>
-
-                    <td>
-                        ${level}
-                    </td>
-
-                    <td>
-                        ${event.request_count}
-                        / ${event.window_seconds}s
-                    </td>
-
-                    <td>
-                        ${formatDate(
-                            event.detected_at
-                        )}
-                    </td>
-
-                    <td>
-                        <button
-    onclick="banIP(
-        '${escapeJs(event.ip)}',
-        '30',
-        false
-    )">
-    Ban 30 phút
-</button>
-
-<button
-    onclick="banIP(
-        '${escapeJs(event.ip)}',
-        '0',
-        true
-    )">
-    Ban vĩnh viễn
-</button>
-
-<button
-    onclick="deleteEvent(${event.id})">
-    Xóa
-</button>
-                    </td>
-                </tr>
-            `;
-        })
-        .join("") ||
-        `
-            <tr>
-                <td colspan="5">
-                    Không có cảnh báo.
-                </td>
-            </tr>
-        `;
-
-
-    // =========================
-    // BANNED IPS
-    // =========================
-
-    const bannedBody =
-        document.querySelector(
-            "#bannedIPsBody"
-        );
-
-    bannedBody.innerHTML =
-        data.bannedIPs
-        .map(item => {
-
-            const expires =
-                item.permanent
-                    ? "Vĩnh viễn"
-                    : formatDate(
-                        item.expires_at
-                    );
-
-            return `
-                <tr>
-                    <td>
-                        ${escapeHtml(item.ip)}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(item.reason)}
-                    </td>
-
-                    <td>
-                        ${formatDate(
-                            item.banned_at
-                        )}
-                    </td>
-
-                    <td>
-                        ${expires}
-                    </td>
-
-                    <td>
-                        <button
-                            onclick="unbanIP(
-                                '${escapeJs(item.ip)}'
-                            )">
-                            Bỏ ban
-                        </button>
-                    </td>
-                </tr>
-            `;
-        })
-        .join("") ||
-        `
-            <tr>
-                <td colspan="5">
-                    Không có IP bị ban.
-                </td>
-            </tr>
-        `;
-}
-
-
-function escapeJs(value) {
-    return String(value ?? "")
-        .replaceAll("\\", "\\\\")
-        .replaceAll("'", "\\'");
-}
-
-
-async function banIP(
-    ip,
-    durationMinutes,
-    permanent
-) {
-
-    const reason =
-        permanent
-            ? "Admin ban vĩnh viễn"
-            : `Admin ban ${durationMinutes} phút`;
-
-    const response =
-        await fetch("/api/security", {
-            method: "POST",
-
-            headers: {
-                "Content-Type":
-                    "application/json",
-
-                Authorization:
-                    `Bearer ${adminToken}`
-            },
-
-            body: JSON.stringify({
-                action: "ban",
-                ip,
-                reason,
-                durationMinutes:
-                    Number(durationMinutes),
-                permanent
-            })
-        });
-
-    const data =
-        await response.json();
-
-    if (!response.ok || !data.ok) {
-        alert(
-            data.error ||
-            "Không thể ban IP."
-        );
-        return;
-    }
-
-    await loadSecurity();
-}
-
-
-async function unbanIP(ip) {
-
-    const response =
-        await fetch("/api/security", {
-            method: "POST",
-
-            headers: {
-                "Content-Type":
-                    "application/json",
-
-                Authorization:
-                    `Bearer ${adminToken}`
-            },
-
-            body: JSON.stringify({
-                action: "unban",
-                ip
-            })
-        });
-
-    const data =
-        await response.json();
-
-    if (!response.ok || !data.ok) {
-        alert(
-            data.error ||
-            "Không thể bỏ ban."
-        );
-        return;
-    }
-
-    await loadSecurity();
-}
-
-
-document.querySelector(
-    "#saveSecurityConfig"
-).onclick = async () => {
-
-    const warnThreshold =
-        Number(
-            document.querySelector(
-                "#warnThreshold"
-            ).value
-        );
-
-    const criticalThreshold =
-        Number(
-            document.querySelector(
-                "#criticalThreshold"
-            ).value
-        );
-
-    const autoBanThreshold =
-        Number(
-            document.querySelector(
-                "#autoBanThreshold"
-            ).value
-        );
-
-    const response =
-        await fetch("/api/security", {
-            method: "POST",
-
-            headers: {
-                "Content-Type":
-                    "application/json",
-
-                Authorization:
-                    `Bearer ${adminToken}`
-            },
-
-            body: JSON.stringify({
-                action: "config",
-                warnThreshold,
-                criticalThreshold,
-                autoBanThreshold
-            })
-        });
-
-    const data =
-        await response.json();
-
-    if (!response.ok || !data.ok) {
-        alert(
-            data.error ||
-            "Không thể lưu cấu hình."
-        );
-        return;
-    }
-
-    alert("Đã lưu cấu hình.");
-
-    await loadSecurity();
-};
-async function deleteEvent(id) {
-    const response = await fetch("/api/security", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${adminToken}`
-        },
-        body: JSON.stringify({
-            action: "delete_event",
-            id
-        })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.ok) {
-        alert(data.error || "Không thể xóa cảnh báo.");
-        return;
-    }
-
-    await loadSecurity();
-}
-
-
-document.querySelector("#deleteAllEvents").onclick =
-    async () => {
-
-        if (!confirm("Xóa toàn bộ cảnh báo?")) {
-            return;
-        }
-
-        const response = await fetch(
-            "/api/security",
-            {
-                method: "POST",
+    try {
+        const response =
+            await fetch("/api/security", {
                 headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${adminToken}`
-                },
-                body: JSON.stringify({
-                    action: "delete_all_events"
-                })
-            }
-        );
+                    Authorization:
+                        `Bearer ${adminToken}`
+                }
+            });
 
-        const data = await response.json();
+        const data =
+            await parseJsonSafe(response);
 
         if (!response.ok || !data.ok) {
-            alert(
+            throw new Error(
                 data.error ||
-                "Không thể xóa cảnh báo."
+                "Không thể tải bảo mật."
             );
-            return;
         }
 
+
+        // =========================
+        // CẤU HÌNH
+        // =========================
+
+        document.querySelector(
+            "#warnThreshold"
+        ).value =
+            data.config.warnThreshold;
+
+        document.querySelector(
+            "#criticalThreshold"
+        ).value =
+            data.config.criticalThreshold;
+
+        document.querySelector(
+            "#autoBanThreshold"
+        ).value =
+            data.config.autoBanThreshold;
+
+
+        // =========================
+        // TRẠNG THÁI
+        // =========================
+
+        const bannedCount =
+            data.bannedIPs.length;
+
+        const criticalCount =
+            data.securityEvents.filter(
+                x => x.event_type === "CRITICAL"
+            ).length;
+
+        const warningCount =
+            data.securityEvents.filter(
+                x => x.event_type === "WARNING"
+            ).length;
+
+        const autoBanCount =
+            data.securityEvents.filter(
+                x => x.event_type === "AUTO_BAN"
+            ).length;
+
+        document.querySelector(
+            "#securityStatus"
+        ).innerHTML = `
+            🟢 IP đang bị ban:
+            <strong>${bannedCount}</strong>
+            &nbsp;&nbsp;
+
+            ⚠️ Cảnh báo:
+            <strong>${warningCount}</strong>
+            &nbsp;&nbsp;
+
+            🔴 Nghiêm trọng:
+            <strong>${criticalCount}</strong>
+            &nbsp;&nbsp;
+
+            🚫 Tự động ban:
+            <strong>${autoBanCount}</strong>
+        `;
+
+
+        // =========================
+        // SECURITY EVENTS
+        // =========================
+
+        const eventsBody =
+            document.querySelector(
+                "#securityEventsBody"
+            );
+
+        eventsBody.innerHTML =
+            data.securityEvents
+            .map(event => {
+
+                let level = "⚠️ WARNING";
+                if (event.event_type === "CRITICAL") {
+                    level = "🔴 CRITICAL";
+                } else if (event.event_type === "AUTO_BAN") {
+                    level = "🚫 AUTO_BAN";
+                }
+
+                return `
+                    <tr>
+                        <td>
+                            ${escapeHtml(event.ip)}
+                        </td>
+
+                        <td>
+                            ${level}
+                        </td>
+
+                        <td>
+                            ${Number(event.request_count || 0)}
+                            / ${Number(event.window_seconds || 0)}s
+                        </td>
+
+                        <td>
+                            ${formatDate(
+                                event.detected_at
+                            )}
+                        </td>
+
+                        <td>
+                            <button
+                                data-action="ban-temp"
+                                data-ip="${escapeHtml(event.ip)}">
+                                Ban 30 phút
+                            </button>
+
+                            <button
+                                data-action="ban-perm"
+                                data-ip="${escapeHtml(event.ip)}">
+                                Ban vĩnh viễn
+                            </button>
+
+                            <button
+                                data-action="delete-event"
+                                data-id="${Number(event.id)}">
+                                Xóa
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            })
+            .join("") ||
+            `
+                <tr>
+                    <td colspan="5">
+                        Không có cảnh báo.
+                    </td>
+                </tr>
+            `;
+
+
+        // =========================
+        // BANNED IPS
+        // =========================
+
+        const bannedBody =
+            document.querySelector(
+                "#bannedIPsBody"
+            );
+
+        bannedBody.innerHTML =
+            data.bannedIPs
+            .map(item => {
+
+                const expires =
+                    item.permanent
+                        ? "Vĩnh viễn"
+                        : formatDate(
+                            item.expires_at
+                        );
+
+                return `
+                    <tr>
+                        <td>
+                            ${escapeHtml(item.ip)}
+                        </td>
+
+                        <td>
+                            ${escapeHtml(item.reason)}
+                        </td>
+
+                        <td>
+                            ${formatDate(
+                                item.banned_at
+                            )}
+                        </td>
+
+                        <td>
+                            ${expires}
+                        </td>
+
+                        <td>
+                            <button
+                                data-action="unban"
+                                data-ip="${escapeHtml(item.ip)}">
+                                Bỏ ban
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            })
+            .join("") ||
+            `
+                <tr>
+                    <td colspan="5">
+                        Không có IP bị ban.
+                    </td>
+                </tr>
+            `;
+
+        return true;
+    } catch (error) {
+        errorBox.textContent = error.message;
+
+        if (error.message.includes("quyền")) {
+            dashboard.classList.add("hidden");
+            loginBox.classList.remove("hidden");
+        }
+        return false;
+    }
+}
+
+
+document.querySelector("#securityEventsBody").addEventListener("click", event => {
+    const btn = event.target.closest("button[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (action === "ban-temp") {
+        banIP(btn.dataset.ip, 30, false);
+    } else if (action === "ban-perm") {
+        banIP(btn.dataset.ip, 0, true);
+    } else if (action === "delete-event") {
+        deleteEvent(Number(btn.dataset.id));
+    }
+});
+
+document.querySelector("#bannedIPsBody").addEventListener("click", event => {
+    const btn = event.target.closest("button[data-action='unban']");
+    if (!btn) return;
+    unbanIP(btn.dataset.ip);
+});
+
+async function postSecurityAction(payload, fallbackError) {
+    try {
+        const response = await fetch("/api/security", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${adminToken}`
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await parseJsonSafe(response);
+
+        if (!response.ok || !data.ok) {
+            alert(data.error || fallbackError);
+            return false;
+        }
+
+        return true;
+    } catch (error) {
+        alert(error.message || fallbackError);
+        return false;
+    }
+}
+
+async function banIP(ip, durationMinutes, permanent) {
+    const reason = permanent
+        ? "Admin ban vĩnh viễn"
+        : `Admin ban ${durationMinutes} phút`;
+
+    const ok = await postSecurityAction({
+        action: "ban",
+        ip,
+        reason,
+        durationMinutes: Number(durationMinutes),
+        permanent
+    }, "Không thể ban IP.");
+
+    if (ok) await loadSecurity();
+}
+
+async function unbanIP(ip) {
+    const ok = await postSecurityAction({
+        action: "unban",
+        ip
+    }, "Không thể bỏ ban.");
+
+    if (ok) await loadSecurity();
+}
+
+document.querySelector("#saveSecurityConfig").onclick = async () => {
+    const warnThreshold = Number(document.querySelector("#warnThreshold").value);
+    const criticalThreshold = Number(document.querySelector("#criticalThreshold").value);
+    const autoBanThreshold = Number(document.querySelector("#autoBanThreshold").value);
+
+    const ok = await postSecurityAction({
+        action: "config",
+        warnThreshold,
+        criticalThreshold,
+        autoBanThreshold
+    }, "Không thể lưu cấu hình.");
+
+    if (ok) {
+        alert("Đã lưu cấu hình.");
         await loadSecurity();
-    };
+    }
+};
 
-    async function deleteData(action, message) {
+async function deleteEvent(id) {
+    const ok = await postSecurityAction({
+        action: "delete_event",
+        id
+    }, "Không thể xóa cảnh báo.");
 
+    if (ok) await loadSecurity();
+}
+
+document.querySelector("#deleteAllEvents").onclick = async () => {
+    if (!confirm("Xóa toàn bộ cảnh báo?")) {
+        return;
+    }
+
+    const ok = await postSecurityAction({
+        action: "delete_all_events"
+    }, "Không thể xóa cảnh báo.");
+
+    if (ok) await loadSecurity();
+};
+
+async function deleteData(action, message) {
     if (!confirm(message)) {
         return;
     }
 
-    const response = await fetch(
-        "/api/security",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization:
-                    `Bearer ${adminToken}`
-            },
-            body: JSON.stringify({
-                action
-            })
-        }
-    );
+    const ok = await postSecurityAction({ action }, "Không thể xóa dữ liệu.");
 
-    const data = await response.json();
-
-    if (!response.ok || !data.ok) {
-        alert(
-            data.error ||
-            "Không thể xóa dữ liệu."
-        );
-        return;
+    if (ok) {
+        alert("Đã xóa thành công.");
+        await loadStats();
+        await loadSecurity();
     }
-
-    alert("Đã xóa thành công.");
-
-    await loadStats();
-    await loadSecurity();
 }
 
 
@@ -912,13 +843,14 @@ loginButton.onclick = async () => {
         return;
     }
 
-    await loadStats();
-    await loadSecurity();
+    const statsOk = await loadStats();
+    if (!statsOk) return;
 
-    if (!errorBox.textContent) {
-        loginBox.classList.add("hidden");
-        dashboard.classList.remove("hidden");
-    }
+    const secOk = await loadSecurity();
+    if (!secOk) return;
+
+    loginBox.classList.add("hidden");
+    dashboard.classList.remove("hidden");
 };
 
 refreshButton.onclick = async () => {

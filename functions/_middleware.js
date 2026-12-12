@@ -7,12 +7,14 @@ export async function onRequest(context) {
 
     const url = new URL(context.request.url);
 
-    // ADMIN LUÔN ĐƯỢC TRUY CẬP
+    // ADMIN VÀ CÁC API TỰ XỬ LÝ BAN/AUTH LUÔN ĐƯỢC ĐI QUA
     if (
+        url.pathname === "/admin" ||
         url.pathname === "/admin.html" ||
         url.pathname.startsWith("/api/stats") ||
         url.pathname.startsWith("/api/security") ||
-        url.pathname.startsWith("/api/ipinfo")
+        url.pathname.startsWith("/api/ipinfo") ||
+        url.pathname.startsWith("/api/visit")
     ) {
         return context.next();
     }
@@ -42,15 +44,20 @@ export async function onRequest(context) {
                         status: 403,
                         headers: {
                             "Content-Type":
-                                "text/plain; charset=UTF-8"
+                                "text/plain; charset=UTF-8",
+                            "Cache-Control": "no-store"
                         }
                     }
                 );
             }
 
+            const expiresMs = banned.expires_at
+                ? Date.parse(banned.expires_at)
+                : NaN;
+
             if (
-                banned.expires_at &&
-                new Date(banned.expires_at) > new Date()
+                Number.isFinite(expiresMs) &&
+                expiresMs > Date.now()
             ) {
                 return new Response(
                     "IP của bạn đang bị chặn.",
@@ -58,7 +65,8 @@ export async function onRequest(context) {
                         status: 403,
                         headers: {
                             "Content-Type":
-                                "text/plain; charset=UTF-8"
+                                "text/plain; charset=UTF-8",
+                            "Cache-Control": "no-store"
                         }
                     }
                 );

@@ -1,7 +1,10 @@
 function unauthorized() {
     return Response.json(
         { ok: false, error: "Không có quyền truy cập." },
-        { status: 401 }
+        {
+            status: 401,
+            headers: { "Cache-Control": "no-store" }
+        }
     );
 }
 

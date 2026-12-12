@@ -1,45 +1,98 @@
+function jsonResponse(payload, status = 200) {
+    return Response.json(payload, {
+        status,
+        headers: {
+            "Cache-Control": "no-store"
+        }
+    });
+}
+
+function extractIpFields(data) {
+    const location =
+        data && typeof data.location === "object" && data.location !== null
+            ? data.location
+            : {};
+
+    const city =
+        typeof location.city === "string" && location.city
+            ? location.city
+            : (typeof data?.city === "string" && data.city ? data.city : null);
+
+    const region =
+        typeof location.state === "string" && location.state
+            ? location.state
+            : (typeof location.region === "string" && location.region
+                ? location.region
+                : (typeof data?.region === "string" && data.region ? data.region : null));
+
+    const country =
+        typeof location.country === "string" && location.country
+            ? location.country
+            : (typeof data?.country_name === "string" && data.country_name
+                ? data.country_name
+                : (typeof data?.country === "string" && data.country ? data.country : null));
+
+    let company = null;
+    if (typeof data?.company === "string" && data.company) {
+        company = data.company;
+    } else if (data?.company && typeof data.company === "object" && data.company.name) {
+        company = String(data.company.name);
+    } else if (typeof data?.isp === "string" && data.isp) {
+        company = data.isp;
+    }
+
+    let asn = null;
+    if (typeof data?.asn === "string" && data.asn) {
+        asn = data.asn;
+    } else if (data?.asn && typeof data.asn === "object") {
+        const asnNum = data.asn.asn ? `AS${data.asn.asn}` : "";
+        const asnOrg = data.asn.org ? String(data.asn.org) : "";
+        asn = [asnNum, asnOrg].filter(Boolean).join(" ") || null;
+    }
+
+    return { city, region, country, company, asn };
+}
+
 export async function onRequestGet(context) {
     const auth = context.request.headers.get("Authorization") || "";
     const adminToken = context.env.ADMIN_TOKEN || "";
 
     if (!adminToken || auth !== `Bearer ${adminToken}`) {
-        return new Response(
-            JSON.stringify({
+        return jsonResponse(
+            {
                 ok: false,
                 error: "Không có quyền truy cập."
-            }),
-            {
-                status: 401,
-                headers: {
-                    "Content-Type": "application/json",
-                    "Cache-Control": "no-store"
-                }
-            }
+            },
+            401
         );
     }
 
     const url = new URL(context.request.url);
-    const ip = url.searchParams.get("ip");
+    const ip = (url.searchParams.get("ip") || "").trim();
 
-    if (!ip) {
-        return new Response(
-            JSON.stringify({
-                ok: false,
-                error: "Thiếu IP."
-            }),
+    if (!ip || ip === "unknown" || ip.length > 100) {
+        return jsonResponse(
             {
-                status: 400,
-                headers: {
-                    "Content-Type": "application/json"
-                }
-            }
+                ok: false,
+                error: "IP không hợp lệ."
+            },
+            400
         );
     }
 
     const db = context.env.DB;
 
+    if (!db) {
+        return jsonResponse(
+            {
+                ok: false,
+                error: "D1 chưa được cấu hình."
+            },
+            503
+        );
+    }
+
     try {
-     
         const cached = await db
             .prepare(`
                 SELECT ip, city, region, country, company, asn
@@ -49,127 +102,115 @@ export async function onRequestGet(context) {
             .bind(ip)
             .first();
 
-        if (cached) {
-            return new Response(
-                JSON.stringify({
-                    ok: true,
-                    cached: true,
-                    ip: cached.ip,
-                    city: cached.city,
-                    region: cached.region,
-                    country: cached.country,
-                    company: cached.company,
-                    asn: cached.asn
-                }),
-                {
-                    status: 200,
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Cache-Control": "no-store"
-                    }
-                }
-            );
+        if (
+            cached &&
+            (cached.city || cached.region || cached.country || cached.company || cached.asn)
+        ) {
+            return jsonResponse({
+                ok: true,
+                cached: true,
+                ip: cached.ip,
+                city: cached.city,
+                region: cached.region,
+                country: cached.country,
+                country_name: cached.country,
+                company: cached.company,
+                asn: cached.asn
+            });
         }
 
-        const upstream = await fetch(
-            `https://api.ipapi.is/?q=${encodeURIComponent(ip)}`
-        );
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const text = await upstream.text();
+        let upstream;
+        let text;
+        try {
+            upstream = await fetch(
+                `https://api.ipapi.is/?q=${encodeURIComponent(ip)}`,
+                { signal: controller.signal }
+            );
+            text = await upstream.text();
+        } finally {
+            clearTimeout(timeoutId);
+        }
 
         let data;
-
         try {
             data = JSON.parse(text);
         } catch {
-            return new Response(
-                JSON.stringify({
+            return jsonResponse(
+                {
                     ok: false,
                     error: "API IP trả dữ liệu không hợp lệ.",
                     upstreamStatus: upstream.status
-                }),
-                {
-                    status: 502,
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
-                }
+                },
+                502
             );
         }
 
-        if (!upstream.ok) {
-            return new Response(
-                JSON.stringify({
+        if (!upstream.ok || data?.error) {
+            return jsonResponse(
+                {
                     ok: false,
-                    error: data.error || "API IP từ chối yêu cầu.",
+                    error: data?.error || "API IP từ chối yêu cầu.",
                     upstreamStatus: upstream.status
-                }),
-                {
-                    status: 502,
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
-                }
+                },
+                502
             );
         }
 
-        const city = data.city || null;
-        const region = data.region || null;
-        const country = data.country || null;
-        const company = data.company || null;
-        const asn = data.asn || null;
+        const { city, region, country, company, asn } = extractIpFields(data);
 
-        await db
-            .prepare(`
-                INSERT OR REPLACE INTO ip_geo
-                (ip, city, region, country, company, asn, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            `)
-            .bind(
-                ip,
-                city,
-                region,
-                country,
-                company,
-                asn,
-                new Date().toISOString()
-            )
-            .run();
+        if (city || region || country || company || asn) {
+            await db
+                .prepare(`
+                    INSERT OR REPLACE INTO ip_geo
+                    (ip, city, region, country, company, asn, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                `)
+                .bind(
+                    ip,
+                    city,
+                    region,
+                    country,
+                    company,
+                    asn,
+                    new Date().toISOString()
+                )
+                .run();
+        }
 
-        
-        return new Response(
-            JSON.stringify({
-                ok: true,
-                cached: false,
-                ip: ip,
-                city: city,
-                region: region,
-                country: country,
-                company: company,
-                asn: asn
-            }),
-            {
-                status: 200,
-                headers: {
-                    "Content-Type": "application/json",
-                    "Cache-Control": "no-store"
-                }
-            }
-        );
-
+        return jsonResponse({
+            ok: true,
+            cached: false,
+            ip,
+            city,
+            region,
+            country,
+            country_name: country,
+            company,
+            asn
+        });
     } catch (error) {
-        return new Response(
-            JSON.stringify({
-                ok: false,
-                error: "Lỗi xử lý IP.",
-                detail: error.message
-            }),
+        console.error("IP info error:", error);
+
+        return jsonResponse(
             {
-                status: 500,
-                headers: {
-                    "Content-Type": "application/json"
-                }
-            }
+                ok: false,
+                error: "Lỗi xử lý IP."
+            },
+            500
         );
     }
+}
+
+export async function onRequest(context) {
+    if (context.request.method === "GET") {
+        return onRequestGet(context);
+    }
+
+    return new Response("Method Not Allowed", {
+        status: 405,
+        headers: { Allow: "GET" }
+    });
 }

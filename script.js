@@ -482,20 +482,23 @@ function showWebsiteIntro() {
 
         element.className = "intro-part";
 
-        element.innerHTML = `
-            <h3>${part.title}</h3>
-            <p>${part.text}</p>
+        const heading = document.createElement("h3");
+        heading.textContent = part.title || "";
+        element.appendChild(heading);
 
-            ${ 
-    part.facebook 
-    ? `<a href="${part.facebook}"  
-         target="_blank"  
-         class="facebook-link"> 
-         Website của tôi 
-       </a>` 
-    : "" 
-}
-        `;
+        const body = document.createElement("p");
+        body.textContent = part.text || "";
+        element.appendChild(body);
+
+        if (part.facebook && /^https?:\/\//i.test(part.facebook)) {
+            const link = document.createElement("a");
+            link.href = part.facebook;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = "facebook-link";
+            link.textContent = "Website của tôi";
+            element.appendChild(link);
+        }
 
         introParts.appendChild(element);
 
@@ -540,22 +543,19 @@ CONFIG.members.forEach((member, index) => {
     card.className =
         "member-card";
 
-    card.innerHTML = `
+    const img = document.createElement("img");
+    img.src = member.image;
+    img.alt = member.name || "";
+    img.loading = "lazy";
+    card.appendChild(img);
 
-        <img
-            src="${member.image}"
-            alt="${member.name}"
-        >
+    const nameEl = document.createElement("h3");
+    nameEl.textContent = member.name || "";
+    card.appendChild(nameEl);
 
-        <h3>
-            ${member.name}
-        </h3>
-
-        <p>
-            ${member.role}
-        </p>
-
-    `;
+    const roleEl = document.createElement("p");
+    roleEl.textContent = member.role || "";
+    card.appendChild(roleEl);
 
     card.onclick = () =>
         openMember(index);
@@ -574,8 +574,11 @@ function openMember(index) {
     const member =
         CONFIG.members[index];
 
-    $("#modalMemberImage").src =
-        member.image;
+    if (!member) return;
+
+    const modalImg = $("#modalMemberImage");
+    modalImg.src = member.image;
+    modalImg.alt = member.name || "";
 
     $("#modalMemberName").textContent =
         member.name;
@@ -629,11 +632,11 @@ galleryImages.forEach((image, index) => {
     item.className =
         "gallery-item";
 
-    item.innerHTML = `
-
-        <img src="${image}">
-
-    `;
+    const img = document.createElement("img");
+    img.src = image;
+    img.alt = `Kỷ niệm 9A2 #${index + 1}`;
+    img.loading = "lazy";
+    item.appendChild(img);
 
     item.onclick = () => {
 
@@ -656,12 +659,17 @@ const saveImage = $("#saveImage");
 
 function showImage() {
 
+    if (!galleryImages.length) return;
+
     const image = galleryImages[currentImage];
+    const largeImage = $("#largeImage");
 
-    $("#largeImage").src = image;
+    largeImage.src = image;
+    largeImage.alt = `Kỷ niệm 9A2 #${currentImage + 1}`;
 
+    const extMatch = image.match(/\.[a-z0-9]+$/i);
     saveImage.href = image;
-    saveImage.download = "ky-niem-9a2.jpg";
+    saveImage.download = `ky-niem-9a2-${currentImage + 1}${extMatch ? extMatch[0] : ".jpg"}`;
 
     imageModal.classList.add("show");
 
@@ -679,6 +687,8 @@ $("#previousImage").onclick = event => {
 
     event.stopPropagation();
 
+    if (!galleryImages.length) return;
+
     currentImage--;
 
     if (currentImage < 0)
@@ -693,6 +703,8 @@ $("#previousImage").onclick = event => {
 $("#nextImage").onclick = event => {
 
     event.stopPropagation();
+
+    if (!galleryImages.length) return;
 
     currentImage++;
 
@@ -730,27 +742,26 @@ CONFIG.timeline.forEach(item => {
     element.className =
         "timeline-item";
 
-    element.innerHTML = `
+    const dot = document.createElement("div");
+    dot.className = "timeline-dot";
+    element.appendChild(dot);
 
-        <div class="timeline-dot"></div>
+    const content = document.createElement("div");
+    content.className = "timeline-content";
 
-        <div class="timeline-content">
+    const dateEl = document.createElement("small");
+    dateEl.textContent = item.date || "";
+    content.appendChild(dateEl);
 
-            <small>
-                ${item.date}
-            </small>
+    const titleEl = document.createElement("h3");
+    titleEl.textContent = item.title || "";
+    content.appendChild(titleEl);
 
-            <h3>
-                ${item.title}
-            </h3>
+    const textEl = document.createElement("p");
+    textEl.textContent = item.text || "";
+    content.appendChild(textEl);
 
-            <p>
-                ${item.text}
-            </p>
-
-        </div>
-
-    `;
+    element.appendChild(content);
 
     timelineContainer.appendChild(element);
 
@@ -771,17 +782,13 @@ CONFIG.wishes.forEach(wish => {
     element.className =
         "wish";
 
-    element.innerHTML = `
+    const textEl = document.createElement("p");
+    textEl.textContent = wish.text || "";
+    element.appendChild(textEl);
 
-        <p>
-            ${wish.text}
-        </p>
-
-        <strong>
-            — ${wish.name}
-        </strong>
-
-    `;
+    const nameEl = document.createElement("strong");
+    nameEl.textContent = `— ${wish.name || ""}`;
+    element.appendChild(nameEl);
 
     wishesContainer.appendChild(element);
 
@@ -793,11 +800,13 @@ const galleryWrapper = $("#galleryWrapper");
 const galleryMore = $("#galleryMore");
 
 galleryMore.onclick = () => {
-    galleryWrapper.classList.toggle("expanded");
+    const expanded = galleryWrapper.classList.toggle("expanded");
 
-    if (galleryWrapper.classList.contains("expanded")) {
+    if (expanded) {
+        galleryWrapper.style.maxHeight = galleryWrapper.scrollHeight + "px";
         galleryMore.textContent = "Thu gọn ↑";
     } else {
+        galleryWrapper.style.maxHeight = "";
         galleryMore.textContent = "Xem thêm ↓";
 
         galleryWrapper.scrollIntoView({
@@ -820,11 +829,13 @@ wishesMore.onclick = () => {
 
     if (expanded) {
 
+        wishesWrapper.style.maxHeight = wishesWrapper.scrollHeight + "px";
         wishesMore.textContent =
             "Thu gọn ↑";
 
     } else {
 
+        wishesWrapper.style.maxHeight = "";
         wishesMore.textContent =
             "Xem thêm ↓";
 
@@ -865,30 +876,28 @@ function createMusicList() {
         item.className =
             "music-item";
 
-        item.innerHTML = `
+        const cover = document.createElement("img");
+        cover.src = music.cover;
+        cover.alt = music.name || "";
+        item.appendChild(cover);
 
-            <img
-                src="${music.cover}"
-                alt=""
-            >
+        const info = document.createElement("div");
+        info.className = "music-item-info";
 
-            <div class="music-item-info">
+        const title = document.createElement("strong");
+        title.textContent = music.name || "";
+        info.appendChild(title);
 
-                <strong>
-                    ${music.name}
-                </strong>
+        const sub = document.createElement("small");
+        sub.textContent = `Bài ${index + 1}`;
+        info.appendChild(sub);
 
-                <small>
-                    Bài ${index + 1}
-                </small>
+        item.appendChild(info);
 
-            </div>
-
-            <button class="music-play">
-                ▶
-            </button>
-
-        `;
+        const button = document.createElement("button");
+        button.className = "music-play";
+        button.textContent = "▶";
+        item.appendChild(button);
 
 
         /* BẤM VÀO CẢ BÀI */
@@ -901,9 +910,6 @@ function createMusicList() {
 
 
         /* BẤM VÀO NÚT ▶ / ❚❚ */
-
-        const button =
-            item.querySelector(".music-play");
 
         button.onclick = (event) => {
 
@@ -934,10 +940,12 @@ function createMusicList() {
 
 function playMusic(index) {
 
-    currentMusic = index;
-
     const music =
         CONFIG.music[index];
+
+    if (!music) return;
+
+    currentMusic = index;
 
     audio.src =
         music.file;
@@ -990,7 +998,21 @@ function updateMusicList() {
 
 }
 
+const memoryVideo = $("#memoryVideo");
+
+if (memoryVideo) {
+    memoryVideo.addEventListener("play", () => {
+        if (!audio.paused) {
+            audio.pause();
+        }
+    });
+}
+
 audio.onplay = () => {
+
+    if (memoryVideo && !memoryVideo.paused) {
+        memoryVideo.pause();
+    }
 
     updateMusicList();
 
@@ -1006,7 +1028,9 @@ audio.onpause = () => {
 
 $("#musicButton").onclick = () => {
 
-    createMusicList();
+    if (!musicList.children.length) {
+        createMusicList();
+    }
 
     musicOverlay.classList.add(
         "show"
@@ -1055,6 +1079,8 @@ musicOverlay.onclick = (event) => {
 
 audio.onended = () => {
 
+    if (!CONFIG.music.length) return;
+
     currentMusic++;
 
     if (
@@ -1079,28 +1105,17 @@ document.addEventListener(
 
         if (event.key === "Escape") {
 
-            musicOverlay.classList.remove(
-                "show"
-            );
+            musicOverlay.classList.remove("show");
+            memberModal.classList.remove("show");
+            imageModal.classList.remove("show");
 
-        }
+        } else if (imageModal.classList.contains("show")) {
 
-    }
-);
-
-document.addEventListener(
-    "keydown",
-    event => {
-
-        if (event.key === "Escape") {
-
-            memberModal.classList.remove(
-                "show"
-            );
-
-            imageModal.classList.remove(
-                "show"
-            );
+            if (event.key === "ArrowLeft") {
+                $("#previousImage").click();
+            } else if (event.key === "ArrowRight") {
+                $("#nextImage").click();
+            }
 
         }
 

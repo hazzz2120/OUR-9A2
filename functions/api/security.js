@@ -4,7 +4,12 @@ function unauthorized() {
             ok: false,
             error: "Không có quyền truy cập."
         },
-        { status: 401 }
+        {
+            status: 401,
+            headers: {
+                "Cache-Control": "no-store"
+            }
+        }
     );
 }
 
@@ -33,6 +38,18 @@ export async function onRequestGet(context) {
     }
 
     try {
+        const nowISO = new Date().toISOString();
+
+        await db
+            .prepare(`
+                DELETE FROM banned_ips
+                WHERE permanent = 0
+                  AND expires_at IS NOT NULL
+                  AND expires_at <= ?
+            `)
+            .bind(nowISO)
+            .run();
+
         const config = await db
             .prepare(`
                 SELECT
@@ -81,16 +98,16 @@ export async function onRequestGet(context) {
 
                 config: {
                     warnThreshold: Number(
-                        config?.warn_threshold || 30
+                        config?.warn_threshold ?? 30
                     ),
                     criticalThreshold: Number(
-                        config?.critical_threshold || 200
+                        config?.critical_threshold ?? 200
                     ),
                     autoBanThreshold: Number(
-                        config?.auto_ban_threshold || 1000
+                        config?.auto_ban_threshold ?? 1000
                     ),
                     autoBanPermanent: Number(
-                        config?.auto_ban_permanent || 1
+                        config?.auto_ban_permanent ?? 1
                     )
                 },
 
@@ -156,50 +173,53 @@ export async function onRequestPost(context) {
         );
     }
 
-    const action = body.action;
+    const action = body?.action;
 
+    try {
+        // =========================
+        // BAN IP
+        // =========================
 
-    // =========================
-    // BAN IP
-    // =========================
+        if (action === "ban") {
+            const ip =
+                typeof body.ip === "string"
+                    ? body.ip.trim()
+                    : "";
 
-    if (action === "ban") {
-        const ip =
-            typeof body.ip === "string"
-                ? body.ip.trim()
-                : "";
+            const reason =
+                typeof body.reason === "string" &&
+                body.reason.trim()
+                    ? body.reason.trim()
+                    : "Admin ban IP";
 
-        const reason =
-            typeof body.reason === "string" &&
-            body.reason.trim()
-                ? body.reason.trim()
-                : "Admin ban IP";
+            const permanent =
+                body.permanent === true;
 
-        const permanent =
-            body.permanent === true;
+            const durationMinutes =
+                Number(body.durationMinutes ?? 0);
 
-        const durationMinutes =
-            Number(body.durationMinutes || 0);
+            if (!ip) {
+                return Response.json(
+                    {
+                        ok: false,
+                        error: "Thiếu IP."
+                    },
+                    { status: 400 }
+                );
+            }
 
-        if (!ip) {
-            return Response.json(
-                {
-                    ok: false,
-                    error: "Thiếu IP."
-                },
-                { status: 400 }
-            );
-        }
-
-        if (!permanent && durationMinutes <= 0) {
-            return Response.json(
-                {
-                    ok: false,
-                    error: "Thời gian ban không hợp lệ."
-                },
-                { status: 400 }
-            );
-        }
+            if (
+                !permanent &&
+                (!Number.isFinite(durationMinutes) || durationMinutes <= 0)
+            ) {
+                return Response.json(
+                    {
+                        ok: false,
+                        error: "Thời gian ban không hợp lệ."
+                    },
+                    { status: 400 }
+                );
+            }
 
         const bannedAt =
             new Date().toISOString();
@@ -311,12 +331,17 @@ export async function onRequestPost(context) {
 
         await db
             .prepare(`
-                UPDATE security_config
-                SET
-                    warn_threshold = ?,
-                    critical_threshold = ?,
-                    auto_ban_threshold = ?
-                WHERE id = 1
+                INSERT INTO security_config (
+                    id,
+                    warn_threshold,
+                    critical_threshold,
+                    auto_ban_threshold
+                )
+                VALUES (1, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    warn_threshold = excluded.warn_threshold,
+                    critical_threshold = excluded.critical_threshold,
+                    auto_ban_threshold = excluded.auto_ban_threshold
             `)
             .bind(
                 warnThreshold,
@@ -435,6 +460,17 @@ if (action === "delete_statistics") {
         },
         { status: 400 }
     );
+    } catch (error) {
+        console.error("Security POST error:", error);
+
+        return Response.json(
+            {
+                ok: false,
+                error: "Không thể thực hiện thao tác bảo mật."
+            },
+            { status: 500 }
+        );
+    }
 }
 
 

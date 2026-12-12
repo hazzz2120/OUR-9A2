@@ -60,6 +60,28 @@ export async function onRequestGet(context) {
             `)
             .all();
 
+        const sinceDate = new Date(Date.now() - 13 * 24 * 60 * 60 * 1000)
+            .toISOString()
+            .slice(0, 10);
+
+        const dailyVisitsResult = await db
+            .prepare(`
+                SELECT
+                    substr(visited_at, 1, 10) AS date,
+                    COUNT(*) AS count
+                FROM visits
+                WHERE visited_at >= ?
+                GROUP BY substr(visited_at, 1, 10)
+                ORDER BY date ASC
+            `)
+            .bind(`${sinceDate}T00:00:00.000Z`)
+            .all();
+
+        const dailyVisits = (dailyVisitsResult.results || []).map(row => ({
+            date: row.date,
+            count: Number(row.count || 0)
+        }));
+
         return Response.json({
     ok: true,
 
@@ -75,7 +97,9 @@ export async function onRequestGet(context) {
         visitors.results || [],
 
     recentVisits:
-        recentVisits.results || []
+        recentVisits.results || [],
+
+    dailyVisits
 }, {
     headers: {
         "Cache-Control": "no-store"

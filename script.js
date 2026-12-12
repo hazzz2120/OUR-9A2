@@ -95,7 +95,8 @@ websiteIntro: {
 
         {
             name: "Quách Phương Vy",
-            role: "Lớp trưởng ( chưa xin phép đăng ảnh nên kco ảnh)",
+            role: "Lớp trưởng",
+            photoStatus: "Chưa cập nhật ảnh",
 
             image:
                 "assets/anh/avtv.jpg",
@@ -128,7 +129,7 @@ websiteIntro: {
             role: "Sao đỏ",
 
             image:
-                "assets/anh/1788450220131_24401418719614009_24401418719614009_134e330905734455ceea5db2f28bec85.jpg",
+                "assets/anh/1788450220131_24401418719614009_24401418719614009_134e330905734455ceea5db2f28bec85.webp",
 
             hobby:
                 "Ca hát, múa máy và TIỀN",
@@ -185,21 +186,21 @@ websiteIntro: {
 
         "assets/anh/lop7td.jpg",
 
-        "assets/anh/mualop8.jpg",
+        "assets/anh/mualop8.webp",
 
         "assets/anh/snhatbanh.jpg",
 
-        "assets/anh/xetang.jpg",
+        "assets/anh/xetang.webp",
 
         "assets/anh/anhl8.jpg",
 
-        "assets/anh/ditn.jpg",
+        "assets/anh/ditn.webp",
 
         "assets/anh/idk.jpg",
 
         "assets/anh/muacg.jpg",
 
-        "assets/anh/kg9.jpg",
+        "assets/anh/kg9.webp",
 
         "",
         "",
@@ -400,7 +401,7 @@ websiteIntro: {
                 "assets/music/pm.mp3",
 
             cover:
-                "assets/anh/Ảnh chụp màn hình 2026-09-03 214824.png"
+                "assets/anh/screenshot-2026-09-03.webp"
         },
 
         {
@@ -454,12 +455,72 @@ $("#classDescription").textContent =
     CONFIG.description;
 
 
+const themeToggle = $("#themeToggle");
+const mobileThemeToggle = $("#mobileThemeToggle");
+
+function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    if (themeToggle) {
+        themeToggle.textContent = isDark ? "☀️" : "🌙";
+        themeToggle.title = isDark ? "Chế độ sáng" : "Chế độ tối";
+    }
+    if (mobileThemeToggle) {
+        mobileThemeToggle.textContent = isDark ? "☀️ Chế độ sáng" : "🌙 Chế độ tối";
+    }
+    try {
+        localStorage.setItem("9a2_theme", isDark ? "dark" : "light");
+    } catch (_) {}
+}
+
+let savedTheme = "light";
+try {
+    savedTheme = localStorage.getItem("9a2_theme") || "light";
+} catch (_) {}
+applyTheme(savedTheme);
+
+function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+}
+
+if (themeToggle) themeToggle.onclick = toggleTheme;
+if (mobileThemeToggle) mobileThemeToggle.onclick = toggleTheme;
+
+const mobileDrawer = $("#mobileDrawer");
+const mobileMenuBtn = $("#mobileMenuBtn");
+const closeMobileMenu = $("#closeMobileMenu");
+
+function setMobileMenuOpen(open) {
+    if (!mobileDrawer || !mobileMenuBtn) return;
+    mobileDrawer.classList.toggle("hidden", !open);
+    mobileDrawer.setAttribute("aria-hidden", String(!open));
+    mobileMenuBtn.setAttribute("aria-expanded", String(open));
+}
+
+if (mobileMenuBtn) {
+    mobileMenuBtn.onclick = () => setMobileMenuOpen(true);
+}
+if (closeMobileMenu) {
+    closeMobileMenu.onclick = () => setMobileMenuOpen(false);
+}
+if (mobileDrawer) {
+    const backdrop = mobileDrawer.querySelector(".mobile-drawer-backdrop");
+    if (backdrop) backdrop.onclick = () => setMobileMenuOpen(false);
+    mobileDrawer.querySelectorAll(".mobile-nav a").forEach(link => {
+        link.onclick = () => setMobileMenuOpen(false);
+    });
+}
+
 const teacherPopup = $("#teacherPopup");
 const websiteIntro = $("#websiteIntro");
+let standaloneTeacherView = false;
 
-function showTeacherPopup() {
-
-    $("#teacherImage").src = CONFIG.teacher.image;
+function showTeacherPopup(standalone = false) {
+    standaloneTeacherView = standalone;
+    const tImg = $("#teacherImage");
+    tImg.src = CONFIG.teacher.image;
+    tImg.decoding = "async";
     $("#teacherName").textContent = CONFIG.teacher.name;
     $("#teacherRole").textContent = CONFIG.teacher.role;
     $("#teacherDescription").textContent = CONFIG.teacher.description;
@@ -508,12 +569,27 @@ function showWebsiteIntro() {
 }
 
 
-showTeacherPopup();
+let introSeen = false;
+try {
+    introSeen = sessionStorage.getItem("9a2_intro_seen") === "1";
+} catch (_) {}
+
+if (introSeen) {
+    teacherPopup.classList.add("hidden");
+    websiteIntro.classList.add("hidden");
+} else {
+    showTeacherPopup(false);
+}
 
 
 $("#continueTeacher").onclick = () => {
 
     teacherPopup.classList.add("hidden");
+
+    if (standaloneTeacherView) {
+        standaloneTeacherView = false;
+        return;
+    }
 
     setTimeout(() => {
 
@@ -527,8 +603,56 @@ $("#continueTeacher").onclick = () => {
 $("#startWebsite").onclick = () => {
 
     websiteIntro.classList.add("hidden");
+    try {
+        sessionStorage.setItem("9a2_intro_seen", "1");
+    } catch (_) {}
 
 };
+
+const teacherTribute = $("#teacherTribute");
+if (teacherTribute) {
+    const tCard = document.createElement("div");
+    tCard.className = "teacher-tribute-card";
+
+    const tImg = document.createElement("img");
+    tImg.src = CONFIG.teacher.image;
+    tImg.alt = CONFIG.teacher.name;
+    tImg.loading = "lazy";
+    tImg.decoding = "async";
+    tCard.appendChild(tImg);
+
+    const tInfo = document.createElement("div");
+    tInfo.className = "teacher-tribute-info";
+
+    const tBadge = document.createElement("span");
+    tBadge.className = "status-badge";
+    tBadge.textContent = "Tri ân GVCN 9A2";
+    tInfo.appendChild(tBadge);
+
+    const tName = document.createElement("h3");
+    tName.textContent = CONFIG.teacher.name;
+    tInfo.appendChild(tName);
+
+    const tRole = document.createElement("p");
+    tRole.className = "teacher-tribute-role";
+    tRole.textContent = CONFIG.teacher.role;
+    tInfo.appendChild(tRole);
+
+    const tDesc = document.createElement("p");
+    tDesc.className = "teacher-tribute-desc";
+    tDesc.textContent = CONFIG.teacher.description;
+    tInfo.appendChild(tDesc);
+
+    const tBtn = document.createElement("button");
+    tBtn.type = "button";
+    tBtn.className = "teacher-tribute-btn";
+    tBtn.textContent = "Xem lại lời tri ân";
+    tBtn.onclick = () => showTeacherPopup(true);
+    tInfo.appendChild(tBtn);
+
+    tCard.appendChild(tInfo);
+    teacherTribute.appendChild(tCard);
+}
 
 
 const membersContainer =
@@ -547,6 +671,7 @@ CONFIG.members.forEach((member, index) => {
     img.src = member.image;
     img.alt = member.name || "";
     img.loading = "lazy";
+    img.decoding = "async";
     card.appendChild(img);
 
     const nameEl = document.createElement("h3");
@@ -555,6 +680,13 @@ CONFIG.members.forEach((member, index) => {
 
     const roleEl = document.createElement("p");
     roleEl.textContent = member.role || "";
+    if (member.photoStatus) {
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+        badge.textContent = member.photoStatus;
+        roleEl.appendChild(document.createElement("br"));
+        roleEl.appendChild(badge);
+    }
     card.appendChild(roleEl);
 
     card.onclick = () =>
@@ -636,6 +768,7 @@ galleryImages.forEach((image, index) => {
     img.src = image;
     img.alt = `Kỷ niệm 9A2 #${index + 1}`;
     img.loading = "lazy";
+    img.decoding = "async";
     item.appendChild(img);
 
     item.onclick = () => {
@@ -657,6 +790,8 @@ const imageModal =
 
 const saveImage = $("#saveImage");
 
+const imageCounter = $("#imageCounter");
+
 function showImage() {
 
     if (!galleryImages.length) return;
@@ -666,6 +801,11 @@ function showImage() {
 
     largeImage.src = image;
     largeImage.alt = `Kỷ niệm 9A2 #${currentImage + 1}`;
+    largeImage.decoding = "async";
+
+    if (imageCounter) {
+        imageCounter.textContent = `${currentImage + 1} / ${galleryImages.length}`;
+    }
 
     const extMatch = image.match(/\.[a-z0-9]+$/i);
     saveImage.href = image;
@@ -729,9 +869,39 @@ imageModal.onclick = event => {
 
 };
 
+let touchStartX = 0;
+let touchStartY = 0;
+
+imageModal.addEventListener("touchstart", event => {
+    if (event.changedTouches.length) {
+        touchStartX = event.changedTouches[0].clientX;
+        touchStartY = event.changedTouches[0].clientY;
+    }
+}, { passive: true });
+
+imageModal.addEventListener("touchend", event => {
+    if (!imageModal.classList.contains("show") || !event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) {
+            $("#nextImage").click();
+        } else {
+            $("#previousImage").click();
+        }
+    }
+}, { passive: true });
+
 
 const timelineContainer =
     $("#timelineContainer");
+
+const isPlaceholderText = text => {
+    const normalized = String(text || "").trim().toLowerCase();
+    return normalized === "wait me for upd" ||
+        normalized === "chờ cập nhật thêm:))" ||
+        normalized === "chờ cập nhật thêm";
+};
 
 
 CONFIG.timeline.forEach(item => {
@@ -754,12 +924,23 @@ CONFIG.timeline.forEach(item => {
     content.appendChild(dateEl);
 
     const titleEl = document.createElement("h3");
-    titleEl.textContent = item.title || "";
+    if (isPlaceholderText(item.title)) {
+        titleEl.textContent = "Sự kiện sắp tới";
+    } else {
+        titleEl.textContent = item.title || "";
+    }
     content.appendChild(titleEl);
 
-    const textEl = document.createElement("p");
-    textEl.textContent = item.text || "";
-    content.appendChild(textEl);
+    if (isPlaceholderText(item.text)) {
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+        badge.textContent = "Đang cập nhật";
+        content.appendChild(badge);
+    } else {
+        const textEl = document.createElement("p");
+        textEl.textContent = item.text || "";
+        content.appendChild(textEl);
+    }
 
     element.appendChild(content);
 
@@ -776,15 +957,42 @@ const wishesContainer =
 
 CONFIG.wishes.forEach(wish => {
 
+    const rawText = String(wish.text || "").trim();
+    if (!rawText) return;
+
     const element =
         document.createElement("div");
 
     element.className =
         "wish";
 
-    const textEl = document.createElement("p");
-    textEl.textContent = wish.text || "";
-    element.appendChild(textEl);
+    if (isPlaceholderText(rawText)) {
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+        badge.textContent = "Đang cập nhật";
+        element.appendChild(badge);
+    } else {
+        const textEl = document.createElement("p");
+        textEl.className = "wish-text";
+        textEl.textContent = rawText;
+        element.appendChild(textEl);
+
+        if (rawText.length > 160) {
+            textEl.classList.add("clamped");
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "wish-toggle";
+            toggleBtn.textContent = "Đọc thêm";
+            toggleBtn.onclick = () => {
+                const clamped = textEl.classList.toggle("clamped");
+                toggleBtn.textContent = clamped ? "Đọc thêm" : "Thu gọn";
+                if (wishesWrapper.classList.contains("expanded")) {
+                    wishesWrapper.style.maxHeight = wishesWrapper.scrollHeight + "px";
+                }
+            };
+            element.appendChild(toggleBtn);
+        }
+    }
 
     const nameEl = document.createElement("strong");
     nameEl.textContent = `— ${wish.name || ""}`;
@@ -879,6 +1087,8 @@ function createMusicList() {
         const cover = document.createElement("img");
         cover.src = music.cover;
         cover.alt = music.name || "";
+        cover.loading = "lazy";
+        cover.decoding = "async";
         item.appendChild(cover);
 
         const info = document.createElement("div");
@@ -999,6 +1209,29 @@ function updateMusicList() {
 }
 
 const memoryVideo = $("#memoryVideo");
+const musicButton = $("#musicButton");
+const miniPlayer = $("#miniPlayer");
+const miniCover = $("#miniCover");
+const miniTitle = $("#miniTitle");
+const miniSubtitle = $("#miniSubtitle");
+const miniPlayPause = $("#miniPlayPause");
+
+function syncMusicUI() {
+    const isPlaying = currentMusic >= 0 && !audio.paused;
+    if (musicButton) {
+        musicButton.classList.toggle("playing", isPlaying);
+    }
+    const music = CONFIG.music[currentMusic];
+    if (miniPlayer && music) {
+        miniCover.src = music.cover;
+        miniCover.alt = music.name || "";
+        miniTitle.textContent = music.name || "";
+        miniSubtitle.textContent = isPlaying ? "Đang phát" : "Đã tạm dừng";
+        miniPlayPause.textContent = isPlaying ? "❚❚" : "▶";
+        miniPlayer.classList.remove("hidden");
+    }
+    updateMusicList();
+}
 
 if (memoryVideo) {
     memoryVideo.addEventListener("play", () => {
@@ -1014,15 +1247,58 @@ audio.onplay = () => {
         memoryVideo.pause();
     }
 
-    updateMusicList();
+    syncMusicUI();
 
 };
 
 audio.onpause = () => {
 
-    updateMusicList();
+    syncMusicUI();
 
 };
+
+if ($("#miniPrev")) {
+    $("#miniPrev").onclick = () => {
+        if (!CONFIG.music.length) return;
+        const prev = currentMusic <= 0 ? CONFIG.music.length - 1 : currentMusic - 1;
+        playMusic(prev);
+    };
+}
+
+if ($("#miniNext")) {
+    $("#miniNext").onclick = () => {
+        if (!CONFIG.music.length) return;
+        const next = currentMusic >= CONFIG.music.length - 1 ? 0 : currentMusic + 1;
+        playMusic(next);
+    };
+}
+
+if (miniPlayPause) {
+    miniPlayPause.onclick = () => {
+        if (currentMusic < 0) return;
+        if (audio.paused) {
+            audio.play().catch(() => {});
+        } else {
+            audio.pause();
+        }
+    };
+}
+
+if ($("#miniOpen")) {
+    $("#miniOpen").onclick = () => {
+        if (musicButton) musicButton.click();
+    };
+}
+
+if ($("#miniStop")) {
+    $("#miniStop").onclick = () => {
+        audio.pause();
+        audio.currentTime = 0;
+        if (miniPlayer) miniPlayer.classList.add("hidden");
+        if (musicButton) musicButton.classList.remove("playing");
+        updateMusicList();
+    };
+}
 
 
 
@@ -1108,6 +1384,7 @@ document.addEventListener(
             musicOverlay.classList.remove("show");
             memberModal.classList.remove("show");
             imageModal.classList.remove("show");
+            setMobileMenuOpen(false);
 
         } else if (imageModal.classList.contains("show")) {
 
@@ -1121,4 +1398,18 @@ document.addEventListener(
 
     }
 );
+
+const revealSections = document.querySelectorAll(".section");
+if ("IntersectionObserver" in window) {
+    revealSections.forEach(sec => sec.classList.add("reveal-section"));
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("revealed");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+    revealSections.forEach(sec => revealObserver.observe(sec));
+}
 

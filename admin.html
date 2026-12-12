@@ -14,19 +14,18 @@
             color: #18212f;
         }
         .ip-location {
-        line-height: 1.4;
+            line-height: 1.4;
         }
-
         .ip-location small {
-        color: #687386;
+            color: #687386;
         }
-
         .loading-location {
             color: #999;
             font-size: 13px;
         }
         .wrap { max-width: 1200px; margin: auto; }
         h1 { margin-bottom: 8px; }
+        h2 { margin-top: 0; }
         .muted { color: #687386; }
         .login, .panel, .card {
             background: white;
@@ -34,347 +33,686 @@
             box-shadow: 0 8px 30px rgba(0,0,0,.08);
         }
         .login {
-            max-width: 500px;
+            max-width: 460px;
             margin: 80px auto;
             padding: 28px;
         }
-        input, button {
+        input {
             width: 100%;
             padding: 12px 14px;
             border-radius: 10px;
             border: 1px solid #d6dce5;
             font-size: 15px;
+            background: #fff;
+            color: #18212f;
+        }
+        input:focus {
+            outline: 2px solid #2563eb;
+            outline-offset: 1px;
+            border-color: #2563eb;
         }
         button {
-            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: 10px;
             border: 0;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
             background: #18212f;
             color: white;
+            transition: opacity 0.15s ease, background 0.15s ease;
         }
-        #error { color: #c62828; min-height: 24px; }
+        button:hover:not(:disabled) { opacity: 0.9; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-full {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px 14px;
+            font-size: 15px;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #18212f;
+        }
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+        }
+        .btn-warning {
+            background: #d97706;
+            color: #fff;
+        }
+        .btn-success {
+            background: #16a34a;
+            color: #fff;
+        }
+        .btn-sm {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 7px;
+            margin: 0;
+            white-space: nowrap;
+        }
+        .btn-group {
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .password-field {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-field input {
+            padding-right: 46px;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: auto;
+            padding: 6px 8px;
+            margin: 0;
+            background: transparent;
+            color: #566174;
+            font-size: 16px;
+            line-height: 1;
+            border-radius: 6px;
+        }
+        .toggle-password:hover {
+            background: #eef2f7;
+            opacity: 1;
+        }
+        #error { color: #c62828; min-height: 22px; margin: 10px 0 0; font-size: 14px; }
         .hidden { display: none !important; }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .topbar-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: transparent;
+            color: #566174;
+            border-radius: 10px 10px 0 0;
+            padding: 10px 18px;
+            font-size: 15px;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+        .tab-btn.active {
+            color: #18212f;
+            background: white;
+            border-bottom-color: #18212f;
+        }
         .cards {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 18px;
-            margin: 24px 0;
+            margin: 0 0 20px;
         }
         .card { padding: 24px; }
-        .card small { color: #687386; }
+        .card small { color: #687386; font-weight: 600; letter-spacing: 0.4px; }
         .number { font-size: 38px; font-weight: 700; margin-top: 8px; }
         .panel { padding: 20px; margin-top: 20px; overflow-x: auto; }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .panel-header h2 { margin: 0; }
+        .search-input {
+            width: 260px;
+            max-width: 100%;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
         table { width: 100%; border-collapse: collapse; min-width: 700px; }
-        th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #edf0f4; }
+        th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #edf0f4; vertical-align: middle; }
         th { color: #566174; font-size: 13px; }
-        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-        .refresh { width: auto; padding: 10px 16px; margin: 0; }
-        @media (max-width: 650px) {
+        .danger-zone {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        /* Daily visits chart */
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 200px;
+            padding: 28px 8px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+        .chart-bar-wrap {
+            flex: 1 1 0;
+            min-width: 36px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+        .chart-bar-area {
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .chart-count {
+            font-size: 11px;
+            color: #475569;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .chart-bar {
+            width: 100%;
+            max-width: 36px;
+            min-height: 4px;
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            border-radius: 6px 6px 0 0;
+            transition: height 0.25s ease;
+        }
+        .chart-bar:hover {
+            background: #1e40af;
+        }
+        .chart-date {
+            font-size: 11px;
+            color: #687386;
+            white-space: nowrap;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid #edf0f4;
+        }
+        .pagination-info {
+            font-size: 13px;
+            color: #566174;
+        }
+
+        /* Config form */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .config-grid label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        /* Security status badges */
+        .status-badges {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .status-pill {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 14px;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 40px);
+            pointer-events: none;
+        }
+        .toast {
+            pointer-events: auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: #fff;
+            background: #18212f;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+            font-size: 14px;
+            line-height: 1.4;
+            animation: toastIn 0.2s ease;
+        }
+        .toast-success { background: #15803d; }
+        .toast-error { background: #b91c1c; }
+        .toast-warning { background: #b45309; }
+        .toast-info { background: #1d4ed8; }
+        .toast-close {
+            background: transparent;
+            color: rgba(255,255,255,0.85);
+            padding: 0 4px;
+            font-size: 16px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Confirmation Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 2100;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 440px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+        }
+        .modal-title {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+        .modal-message {
+            margin: 0 0 20px;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media (max-width: 720px) {
             body { padding: 16px; }
             .cards { grid-template-columns: 1fr; }
+            .config-grid { grid-template-columns: 1fr; }
             .topbar { align-items: flex-start; flex-direction: column; }
+            .search-input { width: 100%; }
         }
     </style>
 </head>
 <body>
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+        <h3 id="confirmTitle" class="modal-title">Xác nhận</h3>
+        <p id="confirmMessage" class="modal-message"></p>
+        <div class="modal-actions">
+            <button id="confirmCancelBtn" type="button" class="btn-secondary">Hủy</button>
+            <button id="confirmOkBtn" type="button" class="btn-danger">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
 <div class="wrap">
     <div id="loginBox" class="login">
         <h1>Thống kê 9A2</h1>
-        <p class="muted">Trang quản trị lượt truy cập.</p>
-        <input id="token" type="password" placeholder="Nhập mã quản trị">
-        <button id="loginButton">Xem thống kê</button>
+        <p class="muted">Trang quản trị lượt truy cập &amp; bảo mật.</p>
+        <div class="password-field">
+            <input id="token" type="password" placeholder="Nhập mã quản trị" autocomplete="current-password">
+            <button id="togglePasswordBtn" type="button" class="toggle-password" aria-label="Hiện mã quản trị" title="Hiện/ẩn mã quản trị">👁️</button>
+        </div>
+        <button id="loginButton" type="button" class="btn-full">Xem thống kê</button>
         <p id="error"></p>
     </div>
 
     <main id="dashboard" class="hidden">
         <div class="topbar">
             <div>
-                <h1>Thống kê truy cập web 9A2</h1>
+                <h1>Quản trị web 9A2</h1>
                 <p class="muted">Dữ liệu được lấy trực tiếp từ Cloudflare D1.</p>
             </div>
-            <button id="refreshButton" class="refresh">↻ Làm mới</button>
+            <div class="topbar-actions">
+                <button id="refreshButton" type="button">↻ Làm mới</button>
+                <button id="logoutButton" type="button" class="btn-secondary">Đăng xuất</button>
+            </div>
         </div>
 
-        <section class="cards">
-            <div class="card">
-                <small>TỔNG LƯỢT TRUY CẬP</small>
-                <div id="totalVisits" class="number">0</div>
+        <nav class="tabs" role="tablist" aria-label="Danh mục quản trị">
+            <button type="button" class="tab-btn active" data-tab="stats" role="tab" aria-selected="true">📊 Thống kê</button>
+            <button type="button" class="tab-btn" data-tab="security" role="tab" aria-selected="false">🛡️ Bảo mật &amp; IP</button>
+        </nav>
+
+        <div id="tab-stats" class="tab-panel">
+            <section class="cards">
+                <div class="card">
+                    <small>TỔNG LƯỢT TRUY CẬP</small>
+                    <div id="totalVisits" class="number">0</div>
+                </div>
+                <div class="card">
+                    <small>TỔNG IP KHÁC NHAU</small>
+                    <div id="totalIPs" class="number">0</div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Lượt truy cập theo ngày (14 ngày gần nhất)</h2>
+                </div>
+                <div id="dailyChart" class="chart-container">
+                    <span class="muted">Đang tải biểu đồ...</span>
+                </div>
+            </section>
+
+            <div class="danger-zone">
+                <button id="deleteVisitsButton" type="button" class="btn-warning">
+                    🗑️ Xóa lịch sử lượt truy cập
+                </button>
+                <button id="deleteStatisticsButton" type="button" class="btn-danger">
+                    ⚠️ Xóa toàn bộ thống kê
+                </button>
             </div>
-            <div class="card">
-                <small>TỔNG IP KHÁC NHAU</small>
-                <div id="totalIPs" class="number">0</div>
-            </div>
-        </section>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>IP truy cập nhiều nhất</h2>
+                    <input id="visitorsSearch" type="search" class="search-input" placeholder="Tìm theo IP...">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IP</th>
+                            <th>Khu vực</th>
+                            <th>Nhà mạng</th>
+                            <th>Số lần vào</th>
+                            <th>Lần đầu</th>
+                            <th>Lần cuối</th>
+                        </tr>
+                    </thead>
+                    <tbody id="visitorsBody"></tbody>
+                </table>
+            </section>
 
-    <button
-        id="deleteVisitsButton"
-        style="width:auto;">
-        🗑️ Xóa lịch sử lượt truy cập
-    </button>
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>100 lượt truy cập gần nhất</h2>
+                    <input id="recentSearch" type="search" class="search-input" placeholder="Tìm theo IP hoặc trang...">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IP</th>
+                            <th>Thời gian</th>
+                            <th>Trang</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentBody"></tbody>
+                </table>
+                <div class="pagination">
+                    <span id="recentPageInfo" class="pagination-info">Trang 1 / 1</span>
+                    <div class="btn-group">
+                        <button id="recentPrevBtn" type="button" class="btn-sm btn-secondary">« Trước</button>
+                        <button id="recentNextBtn" type="button" class="btn-sm btn-secondary">Sau »</button>
+                    </div>
+                </div>
+            </section>
+        </div>
 
-    <button
-        id="deleteStatisticsButton"
-        style="width:auto;">
-        ⚠️ Xóa toàn bộ thống kê
-    </button>
+        <div id="tab-security" class="tab-panel hidden">
+            <section class="panel" style="margin-top: 0;">
+                <h2>🛡️ Bảo mật website</h2>
 
-</div>
+                <div id="securityStatus" class="status-badges">
+                    Đang tải...
+                </div>
 
-        <section class="panel">
-            <h2>IP truy cập nhiều nhất</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>IP</th>
-                        <th>Khu vực</th>
-                        <th>Nhà mạng</th>
-                        <th>Số lần vào</th>
-                        <th>Lần đầu</th>
-                        <th>Lần cuối</th>
-                    </tr>
-                </thead>
-                <tbody id="visitorsBody"></tbody>
-            </table>
-        </section>
+                <div class="panel-header" style="margin-top: 20px;">
+                    <h3 style="margin: 0;">⚠️ IP đáng ngờ</h3>
+                    <button id="deleteAllEvents" type="button" class="btn-sm btn-danger">
+                        🗑️ Xóa tất cả cảnh báo
+                    </button>
+                </div>
 
-        <section class="panel">
-    <h2>🛡️ Bảo mật website</h2>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>IP</th>
+                                <th>Mức độ</th>
+                                <th>Request</th>
+                                <th>Thời gian</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="securityEventsBody"></tbody>
+                    </table>
+                </div>
 
-    <div id="securityStatus"
-         style="margin-bottom:20px;">
-        Đang tải...
-    </div>
+                <h3 style="margin-top:30px;">🚫 IP đang bị ban</h3>
 
-    <h3>⚠️ IP đáng ngờ</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>IP</th>
+                                <th>Lý do</th>
+                                <th>Ban lúc</th>
+                                <th>Hết hạn</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bannedIPsBody"></tbody>
+                    </table>
+                </div>
 
-    <button
-    id="deleteAllEvents"
-    style="width:auto;padding:10px 16px;margin:10px 0;">
-    🗑️ Xóa tất cả cảnh báo
-    </button>
+                <h3 style="margin-top:30px;">⚙️ Cấu hình bảo mật</h3>
 
-    <div style="overflow-x:auto;">
-        <table>
-            <thead>
-                <tr>
-                    <th>IP</th>
-                    <th>Mức độ</th>
-                    <th>Request</th>
-                    <th>Thời gian</th>
-                    <th>Hành động</th>
-                </tr>
-            </thead>
+                <div class="config-grid">
+                    <label>
+                        Cảnh báo:
+                        <input id="warnThreshold" type="number" min="1">
+                    </label>
+                    <label>
+                        Cảnh báo nghiêm trọng:
+                        <input id="criticalThreshold" type="number" min="1">
+                    </label>
+                    <label>
+                        Tự động ban:
+                        <input id="autoBanThreshold" type="number" min="1">
+                    </label>
+                </div>
 
-            <tbody id="securityEventsBody"></tbody>
-        </table>
-    </div>
-
-    <h3 style="margin-top:30px;">
-        🚫 IP đang bị ban
-    </h3>
-
-    <div style="overflow-x:auto;">
-        <table>
-            <thead>
-                <tr>
-                    <th>IP</th>
-                    <th>Lý do</th>
-                    <th>Ban lúc</th>
-                    <th>Hết hạn</th>
-                    <th>Hành động</th>
-                </tr>
-            </thead>
-
-            <tbody id="bannedIPsBody"></tbody>
-        </table>
-    </div>
-
-    <h3 style="margin-top:30px;">
-        ⚙️ Cấu hình bảo mật
-    </h3>
-
-    <label>
-        Cảnh báo:
-        <input id="warnThreshold"
-               type="number"
-               min="1">
-    </label>
-
-    <label>
-        Cảnh báo nghiêm trọng:
-        <input id="criticalThreshold"
-               type="number"
-               min="1">
-    </label>
-
-    <label>
-        Tự động ban:
-        <input id="autoBanThreshold"
-               type="number"
-               min="1">
-    </label>
-
-    <button id="saveSecurityConfig">
-        Lưu cấu hình
-    </button>
-</section>
-
-        <section class="panel">
-            <h2>100 lượt truy cập gần nhất</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>IP</th>
-                        <th>Thời gian</th>
-                        <th>Trang</th>
-                    </tr>
-                </thead>
-                <tbody id="recentBody"></tbody>
-            </table>
-        </section>
+                <button id="saveSecurityConfig" type="button">
+                    Lưu cấu hình
+                </button>
+            </section>
+        </div>
     </main>
 </div>
 
 <script>
+const SESSION_KEY = "our9a2_admin_token";
+const RECENT_PAGE_SIZE = 20;
+
 const tokenInput = document.querySelector("#token");
+const togglePasswordBtn = document.querySelector("#togglePasswordBtn");
 const loginBox = document.querySelector("#loginBox");
 const dashboard = document.querySelector("#dashboard");
 const errorBox = document.querySelector("#error");
 const loginButton = document.querySelector("#loginButton");
 const refreshButton = document.querySelector("#refreshButton");
+const logoutButton = document.querySelector("#logoutButton");
+const visitorsSearchInput = document.querySelector("#visitorsSearch");
+const recentSearchInput = document.querySelector("#recentSearch");
+const recentPrevBtn = document.querySelector("#recentPrevBtn");
+const recentNextBtn = document.querySelector("#recentNextBtn");
+const recentPageInfo = document.querySelector("#recentPageInfo");
 
 let adminToken = "";
+let allVisitors = [];
+let allRecentVisits = [];
+let recentPage = 1;
+const ipInfoCache = new Map();
+
+// =========================
+// TOAST & CONFIRM MODAL
+// =========================
+
+function showToast(message, type = "info", duration = 3500) {
+    const container = document.querySelector("#toastContainer");
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+
+    const textSpan = document.createElement("span");
+    textSpan.textContent = message;
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "toast-close";
+    closeBtn.setAttribute("aria-label", "Đóng");
+    closeBtn.textContent = "×";
+    closeBtn.onclick = () => toast.remove();
+
+    toast.appendChild(textSpan);
+    toast.appendChild(closeBtn);
+    container.appendChild(toast);
+
+    if (duration > 0) {
+        setTimeout(() => {
+            if (toast.parentNode) toast.remove();
+        }, duration);
+    }
+}
+
+function showConfirm({ title = "Xác nhận", message = "", confirmText = "Xác nhận", danger = true } = {}) {
+    return new Promise(resolve => {
+        const modal = document.querySelector("#confirmModal");
+        const titleEl = document.querySelector("#confirmTitle");
+        const msgEl = document.querySelector("#confirmMessage");
+        const okBtn = document.querySelector("#confirmOkBtn");
+        const cancelBtn = document.querySelector("#confirmCancelBtn");
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.textContent = confirmText;
+        okBtn.className = danger ? "btn-danger" : "";
+
+        modal.classList.remove("hidden");
+
+        function cleanup(result) {
+            modal.classList.add("hidden");
+            okBtn.removeEventListener("click", onOk);
+            cancelBtn.removeEventListener("click", onCancel);
+            modal.removeEventListener("click", onBackdrop);
+            document.removeEventListener("keydown", onKeydown);
+            resolve(result);
+        }
+
+        function onOk() { cleanup(true); }
+        function onCancel() { cleanup(false); }
+        function onBackdrop(e) {
+            if (e.target === modal) cleanup(false);
+        }
+        function onKeydown(e) {
+            if (e.key === "Escape") cleanup(false);
+        }
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+        modal.addEventListener("click", onBackdrop);
+        document.addEventListener("keydown", onKeydown);
+    });
+}
+
+// =========================
+// TABS & AUTH UI
+// =========================
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.querySelector("#tab-stats").classList.toggle("hidden", target !== "stats");
+        document.querySelector("#tab-security").classList.toggle("hidden", target !== "security");
+    });
+});
+
+togglePasswordBtn.addEventListener("click", () => {
+    const isPassword = tokenInput.type === "password";
+    tokenInput.type = isPassword ? "text" : "password";
+    togglePasswordBtn.textContent = isPassword ? "🙈" : "👁️";
+    togglePasswordBtn.setAttribute("aria-label", isPassword ? "Ẩn mã quản trị" : "Hiện mã quản trị");
+});
+
+function logout(message = "Đã đăng xuất.") {
+    adminToken = "";
+    sessionStorage.removeItem(SESSION_KEY);
+    tokenInput.value = "";
+    tokenInput.type = "password";
+    togglePasswordBtn.textContent = "👁️";
+    dashboard.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+    errorBox.textContent = "";
+    if (message) showToast(message, "info");
+}
+
+logoutButton.addEventListener("click", () => logout("Đã đăng xuất."));
+
+// =========================
+// HELPERS
+// =========================
 
 function formatDate(value) {
     if (!value) return "-";
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return "-";
     return d.toLocaleString("vi-VN");
-}
-
-async function parseJsonSafe(response) {
-    const text = await response.text();
-    try {
-        return JSON.parse(text);
-    } catch {
-        return { ok: false, error: `Lỗi phản hồi máy chủ (${response.status}).` };
-    }
-}
-
-async function loadStats() {
-    errorBox.textContent = "";
-
-    try {
-        const response = await fetch("/api/stats", {
-            headers: {
-                Authorization: `Bearer ${adminToken}`
-            }
-        });
-
-        const data = await parseJsonSafe(response);
-
-        if (!response.ok || !data.ok) {
-            throw new Error(data.error || "Không thể tải thống kê.");
-        }
-
-        // =========================
-        // TỔNG SỐ
-        // =========================
-
-        document.querySelector("#totalVisits").textContent =
-            Number(data.totalVisits || 0).toLocaleString("vi-VN");
-
-        document.querySelector("#totalIPs").textContent =
-            Number(data.totalUniqueIPs || 0).toLocaleString("vi-VN");
-
-
-        // =========================
-        // IP TRUY CẬP NHIỀU NHẤT
-        // =========================
-
-        document.querySelector("#visitorsBody").innerHTML =
-            data.visitors.map((visitor, index) => `
-                <tr>
-                    <td>${escapeHtml(visitor.ip)}</td>
-
-                    <td id="location-${index}">
-                        <span class="loading-location">
-                            Đang tra...
-                        </span>
-                    </td>
-
-                    <td id="isp-${index}">
-                        <span class="loading-location">
-                            Đang tra...
-                        </span>
-                    </td>
-
-                    <td>${Number(visitor.visit_count || 0)}</td>
-
-                    <td>${formatDate(visitor.first_seen)}</td>
-
-                    <td>${formatDate(visitor.last_seen)}</td>
-                </tr>
-            `).join("") || `
-                <tr>
-                    <td colspan="6">Chưa có dữ liệu.</td>
-                </tr>
-            `;
-
-
-        // =========================
-        // 100 LƯỢT GẦN NHẤT
-        // =========================
-
-        document.querySelector("#recentBody").innerHTML =
-            data.recentVisits.map(visit => `
-                <tr>
-                    <td>${escapeHtml(visit.ip)}</td>
-
-                    <td>${formatDate(visit.visited_at)}</td>
-
-                    <td>${escapeHtml(visit.path)}</td>
-                </tr>
-            `).join("") || `
-                <tr>
-                    <td colspan="3">Chưa có dữ liệu.</td>
-                </tr>
-            `;
-
-
-        // =========================
-        // TRA THÔNG TIN IP (GIỚI HẠN LUỒNG)
-        // =========================
-
-        lookupIPQueue(data.visitors);
-        return true;
-
-    } catch (error) {
-        errorBox.textContent = error.message;
-
-        if (error.message.includes("quyền")) {
-            dashboard.classList.add("hidden");
-            loginBox.classList.remove("hidden");
-        }
-        return false;
-    }
-}
-
-async function lookupIPQueue(visitors, concurrency = 5) {
-    let cursor = 0;
-    async function worker() {
-        while (cursor < visitors.length) {
-            const index = cursor++;
-            await lookupIP(visitors[index].ip, index);
-        }
-    }
-    const workers = Array.from(
-        { length: Math.min(concurrency, visitors.length) },
-        () => worker()
-    );
-    await Promise.all(workers);
 }
 
 function escapeHtml(value) {
@@ -386,30 +724,212 @@ function escapeHtml(value) {
         .replaceAll("'", "&#039;");
 }
 
-async function lookupIP(ip, index) {
-    const locationBox =
-        document.querySelector(`#location-${index}`);
+async function parseJsonSafe(response) {
+    const text = await response.text();
+    try {
+        return JSON.parse(text);
+    } catch {
+        return { ok: false, error: `Lỗi phản hồi máy chủ (${response.status}).` };
+    }
+}
 
-    const ispBox =
-        document.querySelector(`#isp-${index}`);
+function handleAuthFailure(message) {
+    if (message && message.includes("quyền")) {
+        sessionStorage.removeItem(SESSION_KEY);
+        dashboard.classList.add("hidden");
+        loginBox.classList.remove("hidden");
+    }
+}
 
-    if (!locationBox || !ispBox) return;
+// =========================
+// DAILY CHART & TABLES
+// =========================
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => {
-        controller.abort();
-    }, 8000);
+function renderDailyChart(dailyVisits) {
+    const container = document.querySelector("#dailyChart");
+    const items = Array.isArray(dailyVisits) ? dailyVisits : [];
+    if (items.length === 0) {
+        container.innerHTML = `<span class="muted">Chưa có dữ liệu biểu đồ.</span>`;
+        return;
+    }
+
+    const maxCount = Math.max(...items.map(d => Number(d.count || 0)), 1);
+
+    container.innerHTML = items.map(item => {
+        const count = Number(item.count || 0);
+        const pct = Math.max(4, Math.round((count / maxCount) * 100));
+        const rawDate = String(item.date || "");
+        const shortDate = rawDate.length >= 10
+            ? `${rawDate.slice(8, 10)}/${rawDate.slice(5, 7)}`
+            : rawDate;
+
+        return `
+            <div class="chart-bar-wrap" title="${escapeHtml(rawDate)}: ${count} lượt">
+                <div class="chart-bar-area">
+                    <span class="chart-count">${count}</span>
+                    <div class="chart-bar" style="height: ${pct}%;"></div>
+                </div>
+                <span class="chart-date">${escapeHtml(shortDate)}</span>
+            </div>
+        `;
+    }).join("");
+}
+
+function renderVisitorsTable() {
+    const query = visitorsSearchInput.value.trim().toLowerCase();
+    const filtered = query
+        ? allVisitors.filter(v => String(v.ip || "").toLowerCase().includes(query))
+        : allVisitors;
+
+    const tbody = document.querySelector("#visitorsBody");
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6">Không có dữ liệu phù hợp.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map((visitor, index) => {
+        const cached = ipInfoCache.get(visitor.ip);
+        const locationHtml = cached
+            ? cached.locationHtml
+            : `<span class="loading-location">Đang tra...</span>`;
+        const ispHtml = cached
+            ? cached.ispHtml
+            : `<span class="loading-location">Đang tra...</span>`;
+
+        return `
+            <tr>
+                <td>${escapeHtml(visitor.ip)}</td>
+                <td id="location-${index}" data-ip="${escapeHtml(visitor.ip)}">${locationHtml}</td>
+                <td id="isp-${index}" data-ip="${escapeHtml(visitor.ip)}">${ispHtml}</td>
+                <td>${Number(visitor.visit_count || 0)}</td>
+                <td>${formatDate(visitor.first_seen)}</td>
+                <td>${formatDate(visitor.last_seen)}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function renderRecentTable() {
+    const query = recentSearchInput.value.trim().toLowerCase();
+    const filtered = query
+        ? allRecentVisits.filter(v =>
+            String(v.ip || "").toLowerCase().includes(query) ||
+            String(v.path || "").toLowerCase().includes(query)
+        )
+        : allRecentVisits;
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / RECENT_PAGE_SIZE));
+    if (recentPage > totalPages) recentPage = totalPages;
+    if (recentPage < 1) recentPage = 1;
+
+    const start = (recentPage - 1) * RECENT_PAGE_SIZE;
+    const pageRows = filtered.slice(start, start + RECENT_PAGE_SIZE);
+
+    const tbody = document.querySelector("#recentBody");
+    tbody.innerHTML = pageRows.map(visit => `
+        <tr>
+            <td>${escapeHtml(visit.ip)}</td>
+            <td>${formatDate(visit.visited_at)}</td>
+            <td>${escapeHtml(visit.path)}</td>
+        </tr>
+    `).join("") || `
+        <tr>
+            <td colspan="3">Không có dữ liệu phù hợp.</td>
+        </tr>
+    `;
+
+    recentPageInfo.textContent = `Trang ${recentPage} / ${totalPages} (${filtered.length} lượt)`;
+    recentPrevBtn.disabled = recentPage <= 1;
+    recentNextBtn.disabled = recentPage >= totalPages;
+}
+
+visitorsSearchInput.addEventListener("input", renderVisitorsTable);
+recentSearchInput.addEventListener("input", () => {
+    recentPage = 1;
+    renderRecentTable();
+});
+recentPrevBtn.addEventListener("click", () => {
+    if (recentPage > 1) {
+        recentPage--;
+        renderRecentTable();
+    }
+});
+recentNextBtn.addEventListener("click", () => {
+    recentPage++;
+    renderRecentTable();
+});
+
+// =========================
+// STATS & IP LOOKUP
+// =========================
+
+async function loadStats() {
+    errorBox.textContent = "";
 
     try {
-        const response = await fetch(
-            `/api/ipinfo?ip=${encodeURIComponent(ip)}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${adminToken}`
-                },
-                signal: controller.signal
-            }
-        );
+        const response = await fetch("/api/stats", {
+            headers: { Authorization: `Bearer ${adminToken}` }
+        });
+
+        const data = await parseJsonSafe(response);
+
+        if (!response.ok || !data.ok) {
+            throw new Error(data.error || "Không thể tải thống kê.");
+        }
+
+        document.querySelector("#totalVisits").textContent =
+            Number(data.totalVisits || 0).toLocaleString("vi-VN");
+
+        document.querySelector("#totalIPs").textContent =
+            Number(data.totalUniqueIPs || 0).toLocaleString("vi-VN");
+
+        allVisitors = Array.isArray(data.visitors) ? data.visitors : [];
+        allRecentVisits = Array.isArray(data.recentVisits) ? data.recentVisits : [];
+        recentPage = 1;
+
+        renderDailyChart(data.dailyVisits);
+        renderVisitorsTable();
+        renderRecentTable();
+
+        lookupIPQueue(allVisitors);
+        return true;
+    } catch (error) {
+        errorBox.textContent = error.message;
+        handleAuthFailure(error.message);
+        return false;
+    }
+}
+
+async function lookupIPQueue(visitors, concurrency = 5) {
+    const uncached = visitors.filter(v => v.ip && !ipInfoCache.has(v.ip));
+    let cursor = 0;
+
+    async function worker() {
+        while (cursor < uncached.length) {
+            const item = uncached[cursor++];
+            await lookupIP(item.ip);
+        }
+    }
+
+    const workers = Array.from(
+        { length: Math.min(concurrency, uncached.length) },
+        () => worker()
+    );
+    await Promise.all(workers);
+}
+
+async function lookupIP(ip) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+
+    let locationHtml = `<span class="loading-location">Không tra được</span>`;
+    let ispHtml = `<span class="loading-location">Không tra được</span>`;
+
+    try {
+        const response = await fetch(`/api/ipinfo?ip=${encodeURIComponent(ip)}`, {
+            headers: { Authorization: `Bearer ${adminToken}` },
+            signal: controller.signal
+        });
 
         const data = await parseJsonSafe(response);
 
@@ -423,8 +943,7 @@ async function lookupIP(ip, index) {
             data.country_name || data.country
         ].filter(Boolean);
 
-        const location =
-            [...new Set(locationParts)].join(", ");
+        const location = [...new Set(locationParts)].join(", ");
 
         const companyText =
             typeof data.company === "object" && data.company !== null
@@ -436,259 +955,115 @@ async function lookupIP(ip, index) {
                 ? (data.asn.org || data.asn.asn)
                 : data.asn;
 
-        locationBox.innerHTML =
-            escapeHtml(location || "Không xác định");
-
-        ispBox.innerHTML =
-            escapeHtml(
-                companyText ||
-                asnText ||
-                "Không xác định"
-            );
-
-    } catch (error) {
-
-        locationBox.innerHTML =
-            `<span class="loading-location">
-                Không tra được
-            </span>`;
-
-        ispBox.innerHTML =
-            `<span class="loading-location">
-                Không tra được
-            </span>`;
+        locationHtml = escapeHtml(location || "Không xác định");
+        ispHtml = escapeHtml(companyText || asnText || "Không xác định");
+    } catch {
+        // Keep fallback labels
     } finally {
         clearTimeout(timeout);
     }
+
+    ipInfoCache.set(ip, { locationHtml, ispHtml });
+
+    document.querySelectorAll(`#visitorsBody td[data-ip]`).forEach(cell => {
+        if (cell.dataset.ip !== ip) return;
+        if (cell.id.startsWith("location-")) cell.innerHTML = locationHtml;
+        if (cell.id.startsWith("isp-")) cell.innerHTML = ispHtml;
+    });
 }
+
+// =========================
+// SECURITY
+// =========================
 
 async function loadSecurity() {
     try {
-        const response =
-            await fetch("/api/security", {
-                headers: {
-                    Authorization:
-                        `Bearer ${adminToken}`
-                }
-            });
+        const response = await fetch("/api/security", {
+            headers: { Authorization: `Bearer ${adminToken}` }
+        });
 
-        const data =
-            await parseJsonSafe(response);
+        const data = await parseJsonSafe(response);
 
         if (!response.ok || !data.ok) {
-            throw new Error(
-                data.error ||
-                "Không thể tải bảo mật."
-            );
+            throw new Error(data.error || "Không thể tải bảo mật.");
         }
 
+        document.querySelector("#warnThreshold").value = data.config.warnThreshold;
+        document.querySelector("#criticalThreshold").value = data.config.criticalThreshold;
+        document.querySelector("#autoBanThreshold").value = data.config.autoBanThreshold;
 
-        // =========================
-        // CẤU HÌNH
-        // =========================
+        const bannedCount = data.bannedIPs.length;
+        const criticalCount = data.securityEvents.filter(x => x.event_type === "CRITICAL").length;
+        const warningCount = data.securityEvents.filter(x => x.event_type === "WARNING").length;
+        const autoBanCount = data.securityEvents.filter(x => x.event_type === "AUTO_BAN").length;
 
-        document.querySelector(
-            "#warnThreshold"
-        ).value =
-            data.config.warnThreshold;
-
-        document.querySelector(
-            "#criticalThreshold"
-        ).value =
-            data.config.criticalThreshold;
-
-        document.querySelector(
-            "#autoBanThreshold"
-        ).value =
-            data.config.autoBanThreshold;
-
-
-        // =========================
-        // TRẠNG THÁI
-        // =========================
-
-        const bannedCount =
-            data.bannedIPs.length;
-
-        const criticalCount =
-            data.securityEvents.filter(
-                x => x.event_type === "CRITICAL"
-            ).length;
-
-        const warningCount =
-            data.securityEvents.filter(
-                x => x.event_type === "WARNING"
-            ).length;
-
-        const autoBanCount =
-            data.securityEvents.filter(
-                x => x.event_type === "AUTO_BAN"
-            ).length;
-
-        document.querySelector(
-            "#securityStatus"
-        ).innerHTML = `
-            🟢 IP đang bị ban:
-            <strong>${bannedCount}</strong>
-            &nbsp;&nbsp;
-
-            ⚠️ Cảnh báo:
-            <strong>${warningCount}</strong>
-            &nbsp;&nbsp;
-
-            🔴 Nghiêm trọng:
-            <strong>${criticalCount}</strong>
-            &nbsp;&nbsp;
-
-            🚫 Tự động ban:
-            <strong>${autoBanCount}</strong>
+        document.querySelector("#securityStatus").innerHTML = `
+            <span class="status-pill">🟢 IP đang bị ban: <strong>${bannedCount}</strong></span>
+            <span class="status-pill">⚠️ Cảnh báo: <strong>${warningCount}</strong></span>
+            <span class="status-pill">🔴 Nghiêm trọng: <strong>${criticalCount}</strong></span>
+            <span class="status-pill">🚫 Tự động ban: <strong>${autoBanCount}</strong></span>
         `;
 
+        const eventsBody = document.querySelector("#securityEventsBody");
+        eventsBody.innerHTML = data.securityEvents.map(event => {
+            let level = "⚠️ WARNING";
+            if (event.event_type === "CRITICAL") {
+                level = "🔴 CRITICAL";
+            } else if (event.event_type === "AUTO_BAN") {
+                level = "🚫 AUTO_BAN";
+            }
 
-        // =========================
-        // SECURITY EVENTS
-        // =========================
-
-        const eventsBody =
-            document.querySelector(
-                "#securityEventsBody"
-            );
-
-        eventsBody.innerHTML =
-            data.securityEvents
-            .map(event => {
-
-                let level = "⚠️ WARNING";
-                if (event.event_type === "CRITICAL") {
-                    level = "🔴 CRITICAL";
-                } else if (event.event_type === "AUTO_BAN") {
-                    level = "🚫 AUTO_BAN";
-                }
-
-                return `
-                    <tr>
-                        <td>
-                            ${escapeHtml(event.ip)}
-                        </td>
-
-                        <td>
-                            ${level}
-                        </td>
-
-                        <td>
-                            ${Number(event.request_count || 0)}
-                            / ${Number(event.window_seconds || 0)}s
-                        </td>
-
-                        <td>
-                            ${formatDate(
-                                event.detected_at
-                            )}
-                        </td>
-
-                        <td>
-                            <button
-                                data-action="ban-temp"
-                                data-ip="${escapeHtml(event.ip)}">
-                                Ban 30 phút
-                            </button>
-
-                            <button
-                                data-action="ban-perm"
-                                data-ip="${escapeHtml(event.ip)}">
-                                Ban vĩnh viễn
-                            </button>
-
-                            <button
-                                data-action="delete-event"
-                                data-id="${Number(event.id)}">
-                                Xóa
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            })
-            .join("") ||
-            `
+            return `
                 <tr>
-                    <td colspan="5">
-                        Không có cảnh báo.
+                    <td>${escapeHtml(event.ip)}</td>
+                    <td>${level}</td>
+                    <td>${Number(event.request_count || 0)} / ${Number(event.window_seconds || 0)}s</td>
+                    <td>${formatDate(event.detected_at)}</td>
+                    <td>
+                        <div class="btn-group">
+                            <button type="button" class="btn-sm btn-warning" data-action="ban-temp" data-ip="${escapeHtml(event.ip)}">Ban 30 phút</button>
+                            <button type="button" class="btn-sm btn-danger" data-action="ban-perm" data-ip="${escapeHtml(event.ip)}">Ban vĩnh viễn</button>
+                            <button type="button" class="btn-sm btn-secondary" data-action="delete-event" data-id="${Number(event.id)}">Xóa</button>
+                        </div>
                     </td>
                 </tr>
             `;
+        }).join("") || `
+            <tr>
+                <td colspan="5">Không có cảnh báo.</td>
+            </tr>
+        `;
 
+        const bannedBody = document.querySelector("#bannedIPsBody");
+        bannedBody.innerHTML = data.bannedIPs.map(item => {
+            const expires = item.permanent ? "Vĩnh viễn" : formatDate(item.expires_at);
 
-        // =========================
-        // BANNED IPS
-        // =========================
-
-        const bannedBody =
-            document.querySelector(
-                "#bannedIPsBody"
-            );
-
-        bannedBody.innerHTML =
-            data.bannedIPs
-            .map(item => {
-
-                const expires =
-                    item.permanent
-                        ? "Vĩnh viễn"
-                        : formatDate(
-                            item.expires_at
-                        );
-
-                return `
-                    <tr>
-                        <td>
-                            ${escapeHtml(item.ip)}
-                        </td>
-
-                        <td>
-                            ${escapeHtml(item.reason)}
-                        </td>
-
-                        <td>
-                            ${formatDate(
-                                item.banned_at
-                            )}
-                        </td>
-
-                        <td>
-                            ${expires}
-                        </td>
-
-                        <td>
-                            <button
-                                data-action="unban"
-                                data-ip="${escapeHtml(item.ip)}">
-                                Bỏ ban
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            })
-            .join("") ||
-            `
+            return `
                 <tr>
-                    <td colspan="5">
-                        Không có IP bị ban.
+                    <td>${escapeHtml(item.ip)}</td>
+                    <td>${escapeHtml(item.reason)}</td>
+                    <td>${formatDate(item.banned_at)}</td>
+                    <td>${expires}</td>
+                    <td>
+                        <div class="btn-group">
+                            <button type="button" class="btn-sm btn-success" data-action="unban" data-ip="${escapeHtml(item.ip)}">Gỡ ban</button>
+                        </div>
                     </td>
                 </tr>
             `;
+        }).join("") || `
+            <tr>
+                <td colspan="5">Không có IP bị ban.</td>
+            </tr>
+        `;
 
         return true;
     } catch (error) {
         errorBox.textContent = error.message;
-
-        if (error.message.includes("quyền")) {
-            dashboard.classList.add("hidden");
-            loginBox.classList.remove("hidden");
-        }
+        handleAuthFailure(error.message);
         return false;
     }
 }
-
 
 document.querySelector("#securityEventsBody").addEventListener("click", event => {
     const btn = event.target.closest("button[data-action]");
@@ -723,18 +1098,28 @@ async function postSecurityAction(payload, fallbackError) {
         const data = await parseJsonSafe(response);
 
         if (!response.ok || !data.ok) {
-            alert(data.error || fallbackError);
+            showToast(data.error || fallbackError, "error");
             return false;
         }
 
         return true;
     } catch (error) {
-        alert(error.message || fallbackError);
+        showToast(error.message || fallbackError, "error");
         return false;
     }
 }
 
 async function banIP(ip, durationMinutes, permanent) {
+    const confirmed = await showConfirm({
+        title: permanent ? "Ban vĩnh viễn IP" : "Ban tạm thời IP",
+        message: permanent
+            ? `Bạn có chắc muốn ban vĩnh viễn IP ${ip}?`
+            : `Ban IP ${ip} trong ${durationMinutes} phút?`,
+        confirmText: permanent ? "Ban vĩnh viễn" : "Ban 30 phút",
+        danger: true
+    });
+    if (!confirmed) return;
+
     const reason = permanent
         ? "Admin ban vĩnh viễn"
         : `Admin ban ${durationMinutes} phút`;
@@ -747,16 +1132,30 @@ async function banIP(ip, durationMinutes, permanent) {
         permanent
     }, "Không thể ban IP.");
 
-    if (ok) await loadSecurity();
+    if (ok) {
+        showToast(`Đã ban IP ${ip}.`, "success");
+        await loadSecurity();
+    }
 }
 
 async function unbanIP(ip) {
+    const confirmed = await showConfirm({
+        title: "Gỡ ban IP",
+        message: `Gỡ ban cho IP ${ip}?`,
+        confirmText: "Gỡ ban",
+        danger: false
+    });
+    if (!confirmed) return;
+
     const ok = await postSecurityAction({
         action: "unban",
         ip
-    }, "Không thể bỏ ban.");
+    }, "Không thể gỡ ban.");
 
-    if (ok) await loadSecurity();
+    if (ok) {
+        showToast(`Đã gỡ ban IP ${ip}.`, "success");
+        await loadSecurity();
+    }
 }
 
 document.querySelector("#saveSecurityConfig").onclick = async () => {
@@ -772,95 +1171,137 @@ document.querySelector("#saveSecurityConfig").onclick = async () => {
     }, "Không thể lưu cấu hình.");
 
     if (ok) {
-        alert("Đã lưu cấu hình.");
+        showToast("Đã lưu cấu hình.", "success");
         await loadSecurity();
     }
 };
 
 async function deleteEvent(id) {
+    const confirmed = await showConfirm({
+        title: "Xóa cảnh báo",
+        message: "Xóa cảnh báo bảo mật này?",
+        confirmText: "Xóa",
+        danger: true
+    });
+    if (!confirmed) return;
+
     const ok = await postSecurityAction({
         action: "delete_event",
         id
     }, "Không thể xóa cảnh báo.");
 
-    if (ok) await loadSecurity();
+    if (ok) {
+        showToast("Đã xóa cảnh báo.", "success");
+        await loadSecurity();
+    }
 }
 
 document.querySelector("#deleteAllEvents").onclick = async () => {
-    if (!confirm("Xóa toàn bộ cảnh báo?")) {
-        return;
-    }
+    const confirmed = await showConfirm({
+        title: "Xóa toàn bộ cảnh báo",
+        message: "Xóa tất cả cảnh báo bảo mật? Hành động này không thể hoàn tác.",
+        confirmText: "Xóa tất cả",
+        danger: true
+    });
+    if (!confirmed) return;
 
     const ok = await postSecurityAction({
         action: "delete_all_events"
     }, "Không thể xóa cảnh báo.");
 
-    if (ok) await loadSecurity();
+    if (ok) {
+        showToast("Đã xóa toàn bộ cảnh báo.", "success");
+        await loadSecurity();
+    }
 };
 
-async function deleteData(action, message) {
-    if (!confirm(message)) {
-        return;
-    }
+async function deleteData(action, title, message) {
+    const confirmed = await showConfirm({
+        title,
+        message,
+        confirmText: "Xác nhận xóa",
+        danger: true
+    });
+    if (!confirmed) return;
 
     const ok = await postSecurityAction({ action }, "Không thể xóa dữ liệu.");
 
     if (ok) {
-        alert("Đã xóa thành công.");
+        showToast("Đã xóa thành công.", "success");
         await loadStats();
         await loadSecurity();
     }
 }
 
-
-document.querySelector(
-    "#deleteVisitsButton"
-).onclick = () => {
-
+document.querySelector("#deleteVisitsButton").onclick = () => {
     deleteData(
         "delete_visits",
+        "Xóa lịch sử lượt truy cập",
         "Xóa toàn bộ lịch sử lượt truy cập?"
     );
 };
 
-
-document.querySelector(
-    "#deleteStatisticsButton"
-).onclick = () => {
-
+document.querySelector("#deleteStatisticsButton").onclick = () => {
     deleteData(
         "delete_statistics",
+        "Xóa toàn bộ thống kê",
         "XÓA TOÀN BỘ THỐNG KÊ? Hành động này không thể hoàn tác."
     );
 };
 
-    
-loginButton.onclick = async () => {
-    adminToken = tokenInput.value.trim();
+// =========================
+// LOGIN & SESSION RESTORE
+// =========================
 
-    if (!adminToken) {
+async function authenticateAndShow(token) {
+    adminToken = token;
+    const statsOk = await loadStats();
+    if (!statsOk) return false;
+
+    const secOk = await loadSecurity();
+    if (!secOk) return false;
+
+    sessionStorage.setItem(SESSION_KEY, adminToken);
+    loginBox.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    return true;
+}
+
+loginButton.onclick = async () => {
+    const token = tokenInput.value.trim();
+
+    if (!token) {
         errorBox.textContent = "Hãy nhập mã quản trị.";
         return;
     }
 
-    const statsOk = await loadStats();
-    if (!statsOk) return;
-
-    const secOk = await loadSecurity();
-    if (!secOk) return;
-
-    loginBox.classList.add("hidden");
-    dashboard.classList.remove("hidden");
+    loginButton.disabled = true;
+    try {
+        await authenticateAndShow(token);
+    } finally {
+        loginButton.disabled = false;
+    }
 };
 
 refreshButton.onclick = async () => {
     await loadStats();
     await loadSecurity();
+    showToast("Đã làm mới dữ liệu.", "info", 2000);
 };
 
 tokenInput.addEventListener("keydown", event => {
     if (event.key === "Enter") loginButton.click();
 });
+
+// Auto-restore session on page load / F5
+(() => {
+    const savedToken = sessionStorage.getItem(SESSION_KEY);
+    if (savedToken) {
+        authenticateAndShow(savedToken).then(ok => {
+            if (!ok) sessionStorage.removeItem(SESSION_KEY);
+        });
+    }
+})();
 </script>
 </body>
 </html>

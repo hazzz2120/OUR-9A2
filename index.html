@@ -89,11 +89,44 @@
 
     </nav>
 
-    <button id="musicButton" class="music-button">
-        ♫
-    </button>
+    <div class="header-actions">
+
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Chuyển chế độ tối" title="Chế độ tối">
+            🌙
+        </button>
+
+        <button id="musicButton" class="music-button" type="button" aria-label="Mở trình phát nhạc" title="Phát nhạc">
+            ♫
+        </button>
+
+        <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">
+            ☰
+        </button>
+
+    </div>
 
 </header>
+
+<div id="mobileDrawer" class="mobile-drawer hidden" aria-hidden="true">
+    <div class="mobile-drawer-backdrop"></div>
+    <div class="mobile-drawer-panel">
+        <div class="mobile-drawer-header">
+            <span>Thanh Xuân 9A2</span>
+            <button id="closeMobileMenu" class="mobile-drawer-close" type="button" aria-label="Đóng menu">×</button>
+        </div>
+        <nav class="mobile-nav">
+            <a href="#home">Trang chủ</a>
+            <a href="#members">Thành viên</a>
+            <a href="#gallery">Khoảnh khắc</a>
+            <a href="#timeline">Dòng thời gian</a>
+            <a href="#video">Lưu bút</a>
+            <a href="#wishes">Nhắn</a>
+        </nav>
+        <button id="mobileThemeToggle" class="mobile-theme-toggle" type="button">
+            🌙 Chế độ tối
+        </button>
+    </div>
+</div>
 
 
 
@@ -148,6 +181,8 @@
         <span></span>
 
     </div>
+
+    <div id="teacherTribute" class="teacher-tribute"></div>
 
     <div id="membersContainer" class="members-grid"></div>
 
@@ -225,7 +260,7 @@
             controls
             playsinline
             preload="metadata"
-            poster="assets/anh/Ảnh chụp màn hình 2026-09-04 171231.png">
+            poster="assets/anh/screenshot-2026-09-04.webp">
 
             <source src="assets/video/1788516323307_702906925727500974_7660428370083784480.mp4" type="video/mp4">
 
@@ -365,10 +400,27 @@
         ›
     </button>
 
+    <div id="imageCounter" class="image-counter">1 / 1</div>
+
     <a id="saveImage" class="save-image" download>
         ↓ Lưu ảnh
     </a>
 
+</div>
+
+<div id="miniPlayer" class="mini-player hidden" aria-label="Trình phát nhạc thu gọn">
+    <img id="miniCover" src="" alt="">
+    <div class="mini-info">
+        <strong id="miniTitle">Chưa phát nhạc</strong>
+        <small id="miniSubtitle">Thanh xuân playlist</small>
+    </div>
+    <div class="mini-controls">
+        <button id="miniPrev" type="button" aria-label="Bài trước">‹</button>
+        <button id="miniPlayPause" type="button" aria-label="Phát / Tạm dừng">▶</button>
+        <button id="miniNext" type="button" aria-label="Bài tiếp">›</button>
+        <button id="miniOpen" type="button" aria-label="Mở danh sách nhạc">♫</button>
+        <button id="miniStop" type="button" aria-label="Đóng trình phát">×</button>
+    </div>
 </div>
 
 

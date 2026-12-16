@@ -171,8 +171,28 @@
         return data;
     }
 
+    function inferMimeType(file) {
+        const rawType = String(file?.type || "").trim().toLowerCase();
+        if (rawType && rawType !== "application/octet-stream") {
+            return rawType;
+        }
+        const name = String(file?.name || "").toLowerCase();
+        if (/\.mp4$|\.m4v$/.test(name)) return "video/mp4";
+        if (/\.webm$/.test(name)) return "video/webm";
+        if (/\.mov$/.test(name)) return "video/quicktime";
+        if (/\.ogv$/.test(name)) return "video/ogg";
+        if (/\.jpe?g$/.test(name)) return "image/jpeg";
+        if (/\.png$/.test(name)) return "image/png";
+        if (/\.webp$/.test(name)) return "image/webp";
+        if (/\.gif$/.test(name)) return "image/gif";
+        if (/\.mp3$/.test(name)) return "audio/mpeg";
+        if (/\.wav$/.test(name)) return "audio/wav";
+        return rawType;
+    }
+
     async function uploadFileToMedia(rawFile, { compressImage = true, onProgress } = {}) {
-        const file = compressImage && rawFile.type.startsWith("image/")
+        const detectedMime = inferMimeType(rawFile);
+        const file = compressImage && detectedMime.startsWith("image/")
             ? await compressImageToWebP(rawFile, 1400, 0.82)
             : rawFile;
 
@@ -188,7 +208,7 @@
         const initRes = await postMediaJson({
             action: "init",
             filename: file.name,
-            mimeType: file.type || "application/octet-stream",
+            mimeType: inferMimeType(file) || "application/octet-stream",
             size: file.size,
             chunkCount
         });
@@ -229,7 +249,7 @@
         return mediaItems;
     }
 
-    async function openMediaPicker(onSelect, filterPrefix = "") {
+    async function openMediaPicker(onSelect, filter = "") {
         const modal = document.querySelector("#mediaPickerModal");
         const listEl = document.querySelector("#mediaPickerList");
         listEl.innerHTML = `<span class="muted">Đang tải thư viện media...</span>`;
@@ -237,8 +257,9 @@
 
         try {
             const items = await fetchMediaList();
-            const filtered = filterPrefix
-                ? items.filter(it => String(it.mimeType || "").startsWith(filterPrefix))
+            const prefixes = Array.isArray(filter) ? filter.filter(Boolean) : (filter ? [filter] : []);
+            const filtered = prefixes.length
+                ? items.filter(it => prefixes.some(p => String(it.mimeType || "").startsWith(p)))
                 : items;
 
             if (filtered.length === 0) {
@@ -268,7 +289,7 @@
                 const chosen = filtered[Number(btn.dataset.pickIdx)];
                 if (chosen) {
                     modal.classList.add("hidden");
-                    onSelect(chosen.url);
+                    onSelect(chosen.url, chosen);
                 }
             };
         } catch (err) {
@@ -861,12 +882,55 @@
     // RENDER: TIMELINE TAB
     // =========================
 
-    function getTimelineImages(item) {
-        const list = Array.isArray(item?.images) ? [...item.images] : [];
-        if (typeof item?.image === "string" && item.image.trim() && !list.includes(item.image.trim())) {
-            list.push(item.image.trim());
+    function inferMediaTypeFromUrl(url) {
+        return /\.(mp4|webm|ogg|ogv|mov|m4v)(?:$|[?#])/i.test(String(url || "").trim())
+            ? "video"
+            : "image";
+    }
+
+    function normalizeTimelineMedia(item) {
+        const result = [];
+        const seen = new Set();
+
+        const pushEntry = (entry, defaultType = "image") => {
+            if (!entry) return;
+            let url = "";
+            let type = defaultType;
+            if (typeof entry === "string") {
+                url = entry.trim();
+                type = defaultType === "video" ? "video" : inferMediaTypeFromUrl(url);
+            } else if (isPlainObject(entry)) {
+                url = String(entry.url || "").trim();
+                type = entry.type === "video"
+                    ? "video"
+                    : (entry.type === "image" ? "image" : (defaultType === "video" ? "video" : inferMediaTypeFromUrl(url)));
+            }
+            if (!url || seen.has(url)) return;
+            seen.add(url);
+            result.push({ url, type });
+        };
+
+        if (Array.isArray(item?.media)) {
+            item.media.forEach(entry => pushEntry(entry, "image"));
         }
-        return list.filter(Boolean);
+        if (Array.isArray(item?.images)) {
+            item.images.forEach(entry => pushEntry(entry, "image"));
+        }
+        if (Array.isArray(item?.videos)) {
+            item.videos.forEach(entry => pushEntry(entry, "video"));
+        }
+        if (typeof item?.image === "string" && item.image.trim()) {
+            pushEntry(item.image, "image");
+        }
+
+        return result;
+    }
+
+    function saveTimelineMedia(idx, list) {
+        cmsData.timeline[idx].media = list;
+        delete cmsData.timeline[idx].images;
+        delete cmsData.timeline[idx].videos;
+        delete cmsData.timeline[idx].image;
     }
 
     function renderTimelineTab() {
@@ -881,7 +945,7 @@
                 </div>
                 <div id="timelineList">
                     ${items.map((item, idx) => {
-                        const tlImgs = getTimelineImages(item);
+                        const tlMedia = normalizeTimelineMedia(item);
                         return `
                         <div class="cms-item-card">
                             <div class="cms-item-head">
@@ -906,32 +970,49 @@
                                     <textarea data-tl-field="text" data-idx="${idx}">${esc(item.text || "")}</textarea>
                                 </label>
                                 <div class="form-field full">
-                                    <span>Ảnh đính kèm (${tlImgs.length})</span>
-                                    ${tlImgs.length ? `
+                                    <span>Ảnh &amp; Video đính kèm (${tlMedia.length})</span>
+                                    ${tlMedia.length ? `
                                         <div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;">
-                                            ${tlImgs.map((imgUrl, imgIdx) => `
-                                                <div style="width:110px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;">
-                                                    <img src="${esc(imgUrl)}" alt="" style="width:100%;height:70px;object-fit:cover;border-radius:6px;">
+                                            ${tlMedia.map((m, mediaIdx) => `
+                                                <div style="width:120px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;">
+                                                    ${m.type === "video"
+                                                        ? `<div style="position:relative;width:100%;height:74px;border-radius:6px;overflow:hidden;background:#0f172a;"><video src="${esc(m.url)}" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;"></video><span style="position:absolute;top:4px;left:4px;background:rgba(15,23,42,0.82);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;">🎬 Video</span></div>`
+                                                        : `<img src="${esc(m.url)}" alt="" style="width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;">`
+                                                    }
                                                     <div class="btn-group" style="justify-content:space-between;">
-                                                        <button type="button" class="btn-sm btn-secondary" data-tl-img-action="up" data-idx="${idx}" data-img-idx="${imgIdx}" ${imgIdx === 0 ? "disabled" : ""}>←</button>
-                                                        <button type="button" class="btn-sm btn-secondary" data-tl-img-action="down" data-idx="${idx}" data-img-idx="${imgIdx}" ${imgIdx === tlImgs.length - 1 ? "disabled" : ""}>→</button>
-                                                        <button type="button" class="btn-sm btn-danger" data-tl-img-action="delete" data-idx="${idx}" data-img-idx="${imgIdx}">×</button>
+                                                        <button type="button" class="btn-sm btn-secondary" data-tl-media-action="up" data-idx="${idx}" data-media-idx="${mediaIdx}" ${mediaIdx === 0 ? "disabled" : ""}>←</button>
+                                                        <button type="button" class="btn-sm btn-secondary" data-tl-media-action="down" data-idx="${idx}" data-media-idx="${mediaIdx}" ${mediaIdx === tlMedia.length - 1 ? "disabled" : ""}>→</button>
+                                                        <button type="button" class="btn-sm btn-danger" data-tl-media-action="delete" data-idx="${idx}" data-media-idx="${mediaIdx}">×</button>
                                                     </div>
                                                 </div>
                                             `).join("")}
                                         </div>
-                                    ` : `<div class="muted" style="margin:4px 0 8px;">Chưa có ảnh nào cho mốc này.</div>`}
+                                    ` : `<div class="muted" style="margin:4px 0 8px;">Chưa có ảnh hoặc video nào cho mốc này.</div>`}
+                                    <div id="tlUploadStatus-${idx}" class="hidden" style="margin:6px 0 10px;">
+                                        <div id="tlUploadText-${idx}" style="font-size:12px;font-weight:600;"></div>
+                                        <div class="progress-wrap"><div id="tlUploadBar-${idx}" class="progress-bar"></div></div>
+                                    </div>
                                     <div class="btn-group" style="flex-wrap:wrap;gap:8px;align-items:center;">
                                         <label class="btn-sm btn-primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:7px;background:#2563eb;color:#fff;font-size:12px;font-weight:600;">
                                             + Tải ảnh (WebP)
-                                            <input type="file" accept="image/*" multiple data-tl-upload="${idx}" style="display:none;">
+                                            <input type="file" accept="image/*" multiple data-tl-upload="${idx}" data-tl-upload-type="image" style="display:none;">
                                         </label>
-                                        <button type="button" class="btn-sm btn-secondary" data-tl-action="pick-img" data-idx="${idx}">Thư viện</button>
-                                        <div class="input-with-btn" style="flex:1;min-width:220px;">
-                                            <input type="text" data-tl-url-input="${idx}" placeholder="Dán URL ảnh...">
+                                        <label class="btn-sm btn-primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:7px;background:#7c3aed;color:#fff;font-size:12px;font-weight:600;">
+                                            + Tải video
+                                            <input type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg,video/*" multiple data-tl-upload="${idx}" data-tl-upload-type="video" style="display:none;">
+                                        </label>
+                                        <button type="button" class="btn-sm btn-secondary" data-tl-action="pick-media" data-idx="${idx}">Thư viện</button>
+                                        <div class="input-with-btn" style="flex:1;min-width:240px;">
+                                            <input type="text" data-tl-url-input="${idx}" placeholder="Dán URL ảnh hoặc video...">
+                                            <select data-tl-url-type="${idx}" style="width:auto;padding:6px 8px;font-size:12px;">
+                                                <option value="auto">Tự động</option>
+                                                <option value="image">Ảnh</option>
+                                                <option value="video">Video</option>
+                                            </select>
                                             <button type="button" class="btn-sm btn-secondary" data-tl-action="add-url" data-idx="${idx}">+ Thêm URL</button>
                                         </div>
                                     </div>
+                                    <div class="muted" style="font-size:12px;margin-top:6px;">Ảnh sẽ tự nén WebP; video hỗ trợ MP4, WebM, MOV (tối đa 15 MB/file).</div>
                                 </div>
                             </div>
                         </div>
@@ -943,7 +1024,7 @@
 
         root.querySelector("#addTimelineBtn").addEventListener("click", () => {
             if (!Array.isArray(cmsData.timeline)) cmsData.timeline = [];
-            cmsData.timeline.unshift({ date: "", title: "Sự kiện mới", text: "", images: [] });
+            cmsData.timeline.unshift({ date: "", title: "Sự kiện mới", text: "", media: [] });
             markDirty();
             renderTimelineTab();
         });
@@ -964,47 +1045,63 @@
             const files = Array.from(input.files || []);
             if (!files.length || Number.isNaN(idx)) return;
 
-            const imgs = getTimelineImages(cmsData.timeline[idx]);
+            const statusBox = root.querySelector(`#tlUploadStatus-${idx}`);
+            const statusText = root.querySelector(`#tlUploadText-${idx}`);
+            const bar = root.querySelector(`#tlUploadBar-${idx}`);
+            if (statusBox) statusBox.classList.remove("hidden");
+
+            const tlMedia = normalizeTimelineMedia(cmsData.timeline[idx]);
             let uploaded = 0;
             for (const file of files) {
+                const isVideo = inferMimeType(file).startsWith("video/") || input.dataset.tlUploadType === "video";
                 try {
-                    const url = await uploadFileToMedia(file, { compressImage: true });
-                    imgs.push(url);
+                    if (statusText) {
+                        statusText.textContent = `Đang tải (${uploaded + 1}/${files.length}): ${file.name}`;
+                    }
+                    const url = await uploadFileToMedia(file, {
+                        compressImage: !isVideo,
+                        onProgress: pct => {
+                            if (!bar) return;
+                            const overall = Math.round(((uploaded + pct / 100) / files.length) * 100);
+                            bar.style.width = `${overall}%`;
+                        }
+                    });
+                    tlMedia.push({ url, type: isVideo ? "video" : "image" });
                     uploaded++;
                 } catch (err) {
                     app().showToast(`Lỗi tải "${file.name}": ${err.message}`, "error");
                 }
             }
+
             if (uploaded > 0) {
-                cmsData.timeline[idx].images = imgs;
-                delete cmsData.timeline[idx].image;
+                saveTimelineMedia(idx, tlMedia);
                 markDirty();
-                app().showToast(`Đã thêm ${uploaded} ảnh vào mốc thời gian.`, "success");
+                app().showToast(`Đã thêm ${uploaded} ảnh/video vào mốc thời gian.`, "success");
                 renderTimelineTab();
+            } else {
+                if (statusBox) statusBox.classList.add("hidden");
+                input.value = "";
             }
         });
 
         root.querySelector("#timelineList").addEventListener("click", e => {
-            const imgBtn = e.target.closest("button[data-tl-img-action]");
-            if (imgBtn) {
-                const idx = Number(imgBtn.dataset.idx);
-                const imgIdx = Number(imgBtn.dataset.imgIdx);
-                const action = imgBtn.dataset.tlImgAction;
-                const imgs = getTimelineImages(cmsData.timeline[idx]);
-                if (action === "up" && moveArrayItem(imgs, imgIdx, -1)) {
-                    cmsData.timeline[idx].images = imgs;
-                    delete cmsData.timeline[idx].image;
+            const mediaBtn = e.target.closest("button[data-tl-media-action]");
+            if (mediaBtn) {
+                const idx = Number(mediaBtn.dataset.idx);
+                const mediaIdx = Number(mediaBtn.dataset.mediaIdx);
+                const action = mediaBtn.dataset.tlMediaAction;
+                const tlMedia = normalizeTimelineMedia(cmsData.timeline[idx]);
+                if (action === "up" && moveArrayItem(tlMedia, mediaIdx, -1)) {
+                    saveTimelineMedia(idx, tlMedia);
                     markDirty();
                     renderTimelineTab();
-                } else if (action === "down" && moveArrayItem(imgs, imgIdx, 1)) {
-                    cmsData.timeline[idx].images = imgs;
-                    delete cmsData.timeline[idx].image;
+                } else if (action === "down" && moveArrayItem(tlMedia, mediaIdx, 1)) {
+                    saveTimelineMedia(idx, tlMedia);
                     markDirty();
                     renderTimelineTab();
                 } else if (action === "delete") {
-                    imgs.splice(imgIdx, 1);
-                    cmsData.timeline[idx].images = imgs;
-                    delete cmsData.timeline[idx].image;
+                    tlMedia.splice(mediaIdx, 1);
+                    saveTimelineMedia(idx, tlMedia);
                     markDirty();
                     renderTimelineTab();
                 }
@@ -1025,23 +1122,34 @@
                 cmsData.timeline.splice(idx, 1);
                 markDirty();
                 renderTimelineTab();
-            } else if (action === "pick-img") {
-                openMediaPicker(url => {
-                    const imgs = getTimelineImages(cmsData.timeline[idx]);
-                    imgs.push(url);
-                    cmsData.timeline[idx].images = imgs;
-                    delete cmsData.timeline[idx].image;
+            } else if (action === "pick-media") {
+                openMediaPicker((url, chosen) => {
+                    const tlMedia = normalizeTimelineMedia(cmsData.timeline[idx]);
+                    const type = String(chosen?.mimeType || "").startsWith("video/")
+                        ? "video"
+                        : inferMediaTypeFromUrl(url);
+                    tlMedia.push({ url, type });
+                    saveTimelineMedia(idx, tlMedia);
                     markDirty();
                     renderTimelineTab();
-                }, "image/");
+                }, ["image/", "video/"]);
             } else if (action === "add-url") {
                 const urlEl = root.querySelector(`input[data-tl-url-input="${idx}"]`);
+                const typeEl = root.querySelector(`select[data-tl-url-type="${idx}"]`);
                 const url = urlEl ? urlEl.value.trim() : "";
                 if (!url) return;
-                const imgs = getTimelineImages(cmsData.timeline[idx]);
-                imgs.push(url);
-                cmsData.timeline[idx].images = imgs;
-                delete cmsData.timeline[idx].image;
+                let type = typeEl ? typeEl.value : "auto";
+                if (type === "auto") {
+                    const matched = mediaItems.find(it => it.url === url);
+                    if (matched) {
+                        type = String(matched.mimeType || "").startsWith("video/") ? "video" : "image";
+                    } else {
+                        type = inferMediaTypeFromUrl(url);
+                    }
+                }
+                const tlMedia = normalizeTimelineMedia(cmsData.timeline[idx]);
+                tlMedia.push({ url, type: type === "video" ? "video" : "image" });
+                saveTimelineMedia(idx, tlMedia);
                 markDirty();
                 renderTimelineTab();
             }

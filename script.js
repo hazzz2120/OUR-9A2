@@ -53,6 +53,51 @@ function sanitizeHexColor(color) {
     return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(trimmed) ? trimmed : "";
 }
 
+function inferMediaTypeFromUrl(url) {
+    return /\.(mp4|webm|ogg|ogv|mov|m4v)(?:$|[?#])/i.test(String(url || "").trim())
+        ? "video"
+        : "image";
+}
+
+function normalizeTimelineMedia(item) {
+    const result = [];
+    const seen = new Set();
+
+    const pushEntry = (entry, defaultType = "image") => {
+        if (!entry) return;
+        let rawUrl = "";
+        let type = defaultType;
+        if (typeof entry === "string") {
+            rawUrl = entry;
+            type = defaultType === "video" ? "video" : inferMediaTypeFromUrl(entry);
+        } else if (isPlainObject(entry)) {
+            rawUrl = entry.url;
+            type = entry.type === "video"
+                ? "video"
+                : (entry.type === "image" ? "image" : (defaultType === "video" ? "video" : inferMediaTypeFromUrl(entry.url)));
+        }
+        const safe = sanitizeUrl(rawUrl);
+        if (!safe || seen.has(safe)) return;
+        seen.add(safe);
+        result.push({ url: safe, type });
+    };
+
+    if (Array.isArray(item?.media)) {
+        item.media.forEach(entry => pushEntry(entry, "image"));
+    }
+    if (Array.isArray(item?.images)) {
+        item.images.forEach(entry => pushEntry(entry, "image"));
+    }
+    if (Array.isArray(item?.videos)) {
+        item.videos.forEach(entry => pushEntry(entry, "video"));
+    }
+    if (typeof item?.image === "string" && item.image) {
+        pushEntry(item.image, "image");
+    }
+
+    return result;
+}
+
 async function loadSiteConfig() {
     const fallback = window.DEFAULT_SITE_CONFIG || {};
     const controller = new AbortController();
@@ -233,19 +278,61 @@ memberModal.onclick = event => {
 };
 
 const imageModal = $("#imageModal");
+const largeVideo = $("#largeVideo");
+const previousImageBtn = $("#previousImage");
+const nextImageBtn = $("#nextImage");
 const saveImage = $("#saveImage");
 const imageCounter = $("#imageCounter");
 const imageCaption = $("#imageCaption");
 
+function stopLightboxVideo() {
+    if (!largeVideo) return;
+    largeVideo.pause();
+    largeVideo.removeAttribute("src");
+    largeVideo.load();
+    largeVideo.classList.add("hidden");
+}
+
+function closeLightbox() {
+    stopLightboxVideo();
+    imageModal.classList.remove("show");
+}
+
 function showImage() {
     if (!activeLightboxItems.length) return;
 
+    stopLightboxVideo();
+
     const item = activeLightboxItems[currentImage];
     const largeImage = $("#largeImage");
+    const isVideo = item.type === "video";
 
-    largeImage.src = item.url;
-    largeImage.alt = item.caption || `Kỷ niệm 9A2 #${currentImage + 1}`;
-    largeImage.decoding = "async";
+    const hideNav = activeLightboxItems.length <= 1;
+    if (previousImageBtn) previousImageBtn.classList.toggle("hidden", hideNav);
+    if (nextImageBtn) nextImageBtn.classList.toggle("hidden", hideNav);
+
+    if (isVideo && largeVideo) {
+        largeImage.classList.add("hidden");
+        largeVideo.classList.remove("hidden");
+        largeVideo.src = item.url;
+        largeVideo.load();
+        largeVideo.play().catch(() => {});
+
+        const vidExtMatch = item.url.match(/\.(mp4|webm|ogg|ogv|mov|m4v)(?:$|[?#])/i);
+        saveImage.textContent = "↓ Lưu video";
+        saveImage.href = item.url;
+        saveImage.download = `ky-niem-9a2-${currentImage + 1}${vidExtMatch ? "." + vidExtMatch[1] : ".mp4"}`;
+    } else {
+        largeImage.classList.remove("hidden");
+        largeImage.src = item.url;
+        largeImage.alt = item.caption || `Kỷ niệm 9A2 #${currentImage + 1}`;
+        largeImage.decoding = "async";
+
+        const extMatch = item.url.match(/\.(jpg|jpeg|png|webp|gif)(?:$|\?)/i);
+        saveImage.textContent = "↓ Lưu ảnh";
+        saveImage.href = item.url;
+        saveImage.download = `ky-niem-9a2-${currentImage + 1}${extMatch ? "." + extMatch[1] : ".jpg"}`;
+    }
 
     if (imageCounter) {
         imageCounter.textContent = `${currentImage + 1} / ${activeLightboxItems.length}`;
@@ -261,15 +348,11 @@ function showImage() {
         }
     }
 
-    const extMatch = item.url.match(/\.(jpg|jpeg|png|webp|gif)(?:$|\?)/i);
-    saveImage.href = item.url;
-    saveImage.download = `ky-niem-9a2-${currentImage + 1}${extMatch ? "." + extMatch[1] : ".jpg"}`;
-
     imageModal.classList.add("show");
 }
 
 $(".image-close").onclick = () => {
-    imageModal.classList.remove("show");
+    closeLightbox();
 };
 
 $("#previousImage").onclick = event => {
@@ -288,14 +371,16 @@ $("#nextImage").onclick = event => {
 
 imageModal.onclick = event => {
     if (event.target === imageModal) {
-        imageModal.classList.remove("show");
+        closeLightbox();
     }
 };
 
 let touchStartX = 0;
 let touchStartY = 0;
+let touchOnVideo = false;
 
 imageModal.addEventListener("touchstart", event => {
+    touchOnVideo = Boolean(event.target && event.target.closest("video"));
     if (event.changedTouches.length) {
         touchStartX = event.changedTouches[0].clientX;
         touchStartY = event.changedTouches[0].clientY;
@@ -303,7 +388,7 @@ imageModal.addEventListener("touchstart", event => {
 }, { passive: true });
 
 imageModal.addEventListener("touchend", event => {
-    if (!imageModal.classList.contains("show") || !event.changedTouches.length) return;
+    if (touchOnVideo || !imageModal.classList.contains("show") || !event.changedTouches.length) return;
     const dx = event.changedTouches[0].clientX - touchStartX;
     const dy = event.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
@@ -449,11 +534,20 @@ function syncMusicUI() {
 if (memoryVideo) {
     memoryVideo.addEventListener("play", () => {
         if (!audio.paused) audio.pause();
+        if (largeVideo && !largeVideo.paused) largeVideo.pause();
+    });
+}
+
+if (largeVideo) {
+    largeVideo.addEventListener("play", () => {
+        if (!audio.paused) audio.pause();
+        if (memoryVideo && !memoryVideo.paused) memoryVideo.pause();
     });
 }
 
 audio.onplay = () => {
     if (memoryVideo && !memoryVideo.paused) memoryVideo.pause();
+    if (largeVideo && !largeVideo.paused) largeVideo.pause();
     syncMusicUI();
 };
 
@@ -535,7 +629,7 @@ document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
         musicOverlay.classList.remove("show");
         memberModal.classList.remove("show");
-        imageModal.classList.remove("show");
+        closeLightbox();
         setMobileMenuOpen(false);
     } else if (imageModal.classList.contains("show")) {
         if (event.key === "ArrowLeft") {
@@ -796,30 +890,53 @@ function renderSite() {
             content.appendChild(textEl);
         }
 
-        const rawImgs = [];
-        if (Array.isArray(item.images)) rawImgs.push(...item.images);
-        if (typeof item.image === "string" && item.image) rawImgs.push(item.image);
-        const tlImages = [...new Set(rawImgs.map(u => sanitizeUrl(u)).filter(Boolean))];
+        const tlMedia = normalizeTimelineMedia(item);
 
-        if (tlImages.length) {
+        if (tlMedia.length) {
             const imgGrid = document.createElement("div");
-            imgGrid.className = tlImages.length === 1 ? "timeline-images single" : "timeline-images";
+            imgGrid.className = tlMedia.length === 1 ? "timeline-images single" : "timeline-images";
             const captionText = [item.title, item.date].filter(Boolean).join(" — ");
 
-            tlImages.forEach((imgUrl, imgIdx) => {
+            tlMedia.forEach((mediaEntry, mediaIdx) => {
                 const wrap = document.createElement("div");
-                wrap.className = "timeline-image-wrap";
+                wrap.className = mediaEntry.type === "video"
+                    ? "timeline-image-wrap is-video"
+                    : "timeline-image-wrap";
 
-                const imgEl = document.createElement("img");
-                imgEl.src = imgUrl;
-                imgEl.alt = captionText || "Ảnh kỷ niệm";
-                imgEl.loading = "lazy";
-                imgEl.decoding = "async";
-                wrap.appendChild(imgEl);
+                if (mediaEntry.type === "video") {
+                    const videoEl = document.createElement("video");
+                    videoEl.muted = true;
+                    videoEl.playsInline = true;
+                    videoEl.preload = "metadata";
+                    videoEl.src = mediaEntry.url.includes("#") ? mediaEntry.url : `${mediaEntry.url}#t=0.1`;
+                    wrap.appendChild(videoEl);
+
+                    const badge = document.createElement("span");
+                    badge.className = "timeline-video-badge";
+                    badge.textContent = "🎬 Video";
+                    wrap.appendChild(badge);
+
+                    const playBtn = document.createElement("span");
+                    playBtn.className = "timeline-video-play";
+                    playBtn.textContent = "▶";
+                    playBtn.setAttribute("aria-hidden", "true");
+                    wrap.appendChild(playBtn);
+                } else {
+                    const imgEl = document.createElement("img");
+                    imgEl.src = mediaEntry.url;
+                    imgEl.alt = captionText || "Ảnh kỷ niệm";
+                    imgEl.loading = "lazy";
+                    imgEl.decoding = "async";
+                    wrap.appendChild(imgEl);
+                }
 
                 wrap.onclick = () => {
-                    activeLightboxItems = tlImages.map(url => ({ url, caption: captionText }));
-                    currentImage = imgIdx;
+                    activeLightboxItems = tlMedia.map(m => ({
+                        url: m.url,
+                        type: m.type,
+                        caption: captionText
+                    }));
+                    currentImage = mediaIdx;
                     showImage();
                 };
 

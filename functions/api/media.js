@@ -9,7 +9,9 @@ const ALLOWED_MIME_TYPES = new Set([
     "audio/wav",
     "audio/webm",
     "video/mp4",
-    "video/webm"
+    "video/webm",
+    "video/quicktime",
+    "video/ogg"
 ]);
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
